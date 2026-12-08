@@ -1,0 +1,18 @@
+{
+  "name": "Saha Denetimi",
+  "short_name": "Saha Denetimi",
+  "description": "Saha denetiminde telefonda soru okuma, fotoğraf kanıtı, not ve değerlendirme. Çevrimdışı çalışır; veriler telefonda AES-256 ile şifreli durur.",
+  "lang": "tr",
+  "dir": "ltr",
+  "id": "Saha_Denetim.html",
+  "start_url": "Saha_Denetim.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d1319",
+  "theme_color": "#0d1319",
+  "icons": [
+    { "src": "ikon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "ikon-maske-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

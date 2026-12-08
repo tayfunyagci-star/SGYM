@@ -1,0 +1,1887 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Saha Denetimi</title>
+<meta name="description" content="Saha denetiminde telefonda soru okuma, fotoğraf kanıtı, not ve değerlendirme. Masaüstündeki Sektörel Denetim ve Tetkik uygulamasından gelen soru paketini açar, dönüşte birleştirilecek ZIP paketini hazırlar. Çevrimdışı çalışır, internete bağlanmaz.">
+<script>
+(function () {
+  var tema = "dark";
+  try {
+    var kayitli = localStorage.getItem("arayuz-tema");
+    if (kayitli === "light" || kayitli === "dark") tema = kayitli;
+    else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) tema = "light";
+  } catch (e) { /* localStorage kapalıysa koyu temayla devam */ }
+  document.documentElement.setAttribute("data-theme", tema);
+})();
+</script>
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0d1319" id="temaRenk">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Saha Denetimi">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234fa6d8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h3l2-3h6l2 3h3v11H4z'/%3E%3Ccircle cx='12' cy='13' r='3.5'/%3E%3C/svg%3E">
+<style>
+/* Tasarım belirteçleri: arayuz-tasarim-sistemi renkleri (koyu varsayılan, html[data-theme="light"] aydınlık); telefon düzeni:
+   üst uygulama çubuğu + durum etiketi, kenarlıksız büyük kartlar, hap düğmeler, çerçeveli alanlar, ikonlu alt gezinme çubuğu. */
+:root{
+  --bg:#0d1319;--bg-panel:#161f28;--bg-raised:#1d2832;--bg-raised-2:#263340;--bg-input:transparent;
+  --border:#2c3a47;--border-soft:#1f2a34;--border-hover:#42535f;--text:#e8eef3;--text-dim:#a3b3bf;--text-faint:#8292a0;
+  --brand:#4fa6d8;--brand-dim:rgba(79,166,216,.13);--brand-kap:rgba(79,166,216,.22);--brand-line:rgba(79,166,216,.35);--on-brand:#0d1319;
+  --amber:#eea23a;--amber-dim:rgba(238,162,58,.13);--green:#45bb7c;--green-dim:rgba(69,187,124,.13);
+  --red:#ea5b57;--red-dim:rgba(234,91,87,.13);--gray:#7c8a97;--gray-dim:rgba(124,138,151,.14);
+  --radius-s:8px;--radius-m:14px;--radius-l:22px;--radius-hap:999px;
+  --font-display:"Space Grotesk","IBM Plex Sans",system-ui,sans-serif;--font-body:"IBM Plex Sans",system-ui,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,monospace;
+  --golge-1:0 1px 2px rgba(0,0,0,.3);--golge-2:0 16px 44px -18px rgba(0,0,0,.6);
+  --perde:rgba(0,0,0,.6);--gorucu-zemin:#05070a;--gorucu-metin:#e9eef3;
+  --ust-h:60px;--alt-h:74px;
+  /* ipucu balonu (balonlar modülü) tema eşlemesi */
+  --ib-zemin:var(--bg-raised);--ib-metin:var(--text);--ib-soluk:var(--text-dim);--ib-kenar:var(--border);--ib-yukselti:var(--bg-raised-2);
+  --ib-vurgu:var(--brand);--ib-vurgu-cizgi:var(--brand-line);--ib-vurgu-zemin:var(--brand-dim);--ib-font:var(--font-body);--ib-font-baslik:var(--font-display);
+  --ib-yaricap:var(--radius-m);--ib-yaricap-buyuk:var(--radius-l);--ib-golge:var(--golge-2);--ib-golge-buyuk:var(--golge-2);
+}
+html[data-theme="light"]{
+  --bg:#eef2f5;--bg-panel:#fff;--bg-raised:#f1f4f7;--bg-raised-2:#e4e9ed;--bg-input:transparent;
+  --border:#cfd7dd;--border-soft:#e1e6ea;--border-hover:#a9b5bf;--text:#1b2430;--text-dim:#52606b;--text-faint:#6b7883;
+  --brand:#1c7ab8;--brand-dim:rgba(28,122,184,.09);--brand-kap:rgba(28,122,184,.16);--brand-line:rgba(28,122,184,.35);--on-brand:#fff;
+  --amber:#9c6310;--amber-dim:rgba(156,99,16,.11);--green:#127a48;--green-dim:rgba(18,122,72,.10);
+  --red:#c0322d;--red-dim:rgba(192,50,45,.10);--gray:#55636e;--gray-dim:rgba(85,99,110,.10);
+  --golge-1:0 1px 2px rgba(15,33,49,.08);--golge-2:0 2px 4px rgba(15,33,49,.07),0 8px 24px rgba(15,33,49,.10);
+  --perde:rgba(15,33,49,.45);
+}
+*{box-sizing:border-box}
+html{font-size:16px;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;color:var(--text);background:var(--bg);font-family:var(--font-body);line-height:1.5;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button,input,textarea,select{font:inherit;color:inherit}
+a{color:var(--brand)}
+h1,h2,h3{font-family:var(--font-display);font-weight:600;letter-spacing:-.01em;margin:0}
+svg{flex:none}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+[hidden]{display:none !important}
+@media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+
+/* üst uygulama çubuğu */
+.ust{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:6px;min-height:var(--ust-h);padding:6px 10px;padding-top:max(6px,env(safe-area-inset-top));
+  background:var(--bg)}
+.ust-dugme{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:transparent;display:grid;place-items:center;color:var(--text);cursor:pointer;text-decoration:none;transition:background .15s}
+.ust-dugme svg{width:23px;height:23px}
+.ust-dugme:active{background:var(--bg-raised-2)}
+@media (hover:hover){.ust-dugme:hover{background:var(--bg-raised)}}
+.ust-dugme.bos{display:none}
+.ust-marka{flex:none;width:40px;height:40px;margin:0 2px;border-radius:12px;display:grid;place-items:center;background:var(--brand-dim);color:var(--brand)}
+.ust-marka svg{width:22px;height:22px}
+.ust-baslik{flex:1;min-width:0;padding:0 4px}
+.ust-baslik b{display:block;font-family:var(--font-display);font-weight:600;font-size:.94rem;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ust-baslik span{display:block;font-size:.76rem;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ust-durum{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:4px 11px;margin-right:2px;border-radius:var(--radius-hap);background:var(--bg-raised);
+  color:var(--text-dim);font-family:var(--font-mono);font-size:.7rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.ust-durum svg{width:13px;height:13px}
+.ust-durum .nokta{width:8px;height:8px;border-radius:50%;background:var(--text-faint)}
+.ust-durum.suruyor{color:var(--brand);background:var(--brand-dim)}
+.ust-durum.suruyor .nokta{background:var(--brand)}
+.ust-durum.tam{color:var(--green);background:var(--green-dim)}
+.ust-durum.gecici{color:var(--amber);background:var(--amber-dim)}
+.ust-durum.tam .nokta{background:var(--green)}
+
+main{max-width:720px;margin:0 auto;padding:6px 14px calc(var(--alt-h) + 30px + env(safe-area-inset-bottom))}
+.kart{background:var(--bg-panel);border:1px solid var(--border-soft);border-radius:var(--radius-l);padding:16px 18px;margin:0 0 14px;box-shadow:var(--golge-1)}
+.kart h2{font-size:1.02rem;margin:0 0 12px;display:flex;align-items:center;gap:10px}
+.kart h2 > svg{width:34px;height:34px;padding:8px;border-radius:11px;background:var(--brand-dim);color:var(--brand)}
+.kart h2 .say{margin-left:auto;min-width:28px;padding:2px 9px;border-radius:var(--radius-hap);background:var(--bg-raised);text-align:center;font-family:var(--font-mono);font-size:.78rem;font-weight:600;color:var(--text-dim)}
+.kart p{margin:6px 0}
+.etiket{font-family:var(--font-mono);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--text-faint)}
+.soluk{color:var(--text-dim)}
+.metin-iki-yana{text-align:justify;hyphens:auto;max-width:none}
+.ipucu-metin{font-size:.84rem;color:var(--text-dim)}
+.bos{color:var(--text-dim);text-align:center;padding:10px 8px 18px}
+.bos-ikon{display:grid;place-items:center;width:76px;height:76px;margin:6px auto 12px;border-radius:50%;background:var(--brand-dim);color:var(--brand)}
+.bos-ikon svg{width:36px;height:36px;stroke-width:1.6}
+.adimlar{margin:4px 0;padding:0;list-style:none;counter-reset:adim}
+.adimlar li{position:relative;margin:0;padding:8px 0 8px 42px;counter-increment:adim}
+.adimlar li::before{content:counter(adim);position:absolute;left:0;top:7px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
+  background:var(--brand-dim);color:var(--brand);font-family:var(--font-mono);font-size:.82rem;font-weight:600}
+.uyari-kart{border-color:transparent;background:var(--amber-dim);box-shadow:none}
+.uyari-kart h2{color:var(--amber)}
+.bilgi-kart{border-color:var(--brand-line);background:var(--brand-dim);box-shadow:none}
+.guncelleme{position:fixed;left:12px;right:12px;top:calc(var(--ust-h) + 8px + env(safe-area-inset-top));z-index:70;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;
+  border-radius:var(--radius-m);background:var(--bg-raised);border:1px solid var(--brand-line);box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:.9rem}
+.guncelleme[hidden]{display:none}.guncelleme span{flex:1}
+html.perde body{visibility:hidden}
+.uyari-kart h2 > svg{background:transparent;color:var(--amber);padding:5px}
+
+/* düğmeler (hap) */
+.dugme{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 20px;border-radius:var(--radius-hap);
+  border:1px solid var(--border-hover);background:transparent;color:var(--text);font-weight:600;font-size:.95rem;letter-spacing:.01em;cursor:pointer;text-decoration:none;line-height:1.2;text-align:center;transition:background .15s,border-color .15s}
+.dugme svg{width:20px;height:20px}
+.dugme:active{background:var(--bg-raised-2)}
+.dugme.birincil{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.dugme.birincil:active{filter:brightness(.92)}
+.dugme.tonlu{background:var(--brand-dim);border-color:transparent;color:var(--brand)}
+.dugme.tehlike{color:var(--red);border-color:var(--red);background:var(--red-dim)}
+.dugme.sade{border-color:transparent;color:var(--brand)}
+.dugme.genis{width:100%}
+.dugme.yuvarlak{flex:none !important;width:52px;min-width:52px;height:52px;padding:0}
+.dugme:disabled,.dugme[aria-disabled="true"]{opacity:.4;cursor:not-allowed;pointer-events:none}
+.dugme-sira{display:flex;gap:10px;flex-wrap:wrap}
+.dugme-sira > .dugme{flex:1 1 140px;padding-left:14px;padding-right:14px}
+
+/* paket listesi */
+.paket-kart{position:relative;border-radius:18px;background:var(--bg-raised);margin:0 0 12px}
+.paket-ac{display:block;padding:14px 16px;color:var(--text);text-decoration:none;border-radius:18px}
+.paket-ac:active{background:var(--bg-raised-2)}
+.paket-ac .pk-ust{display:flex;align-items:center;gap:12px;padding-right:40px;overflow:visible}
+.paket-ac .pk-ikon{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--brand-dim);color:var(--brand);overflow:visible}
+.pk-ikon svg{width:22px;height:22px}
+.paket-ac .pk-ad{min-width:0;flex:1}
+.paket-ac .pk-ad b{white-space:nowrap}
+.paket-ac b{display:block;font-family:var(--font-display);font-size:1.02rem;overflow:hidden;text-overflow:ellipsis}
+.paket-ac span{display:block;font-size:.84rem;color:var(--text-dim);overflow:hidden;text-overflow:ellipsis}
+.pk-olcu{display:flex !important;flex-wrap:wrap;gap:4px 14px;margin-top:2px}
+.pk-olcu i{display:inline-flex;align-items:center;gap:5px;font-style:normal}
+.pk-olcu svg{width:14px;height:14px;color:var(--text-faint)}
+.pk-dugmeler{position:absolute;top:8px;right:6px;display:flex}
+.paket-kart .ust-dugme{color:var(--text-dim)}
+.paket-kart.kilitli .pk-ikon{background:var(--bg-raised-2);color:var(--text-dim)}
+.paket-ac .pk-ust{padding-right:88px}
+.kilit-kart{text-align:center;padding-top:22px}
+.kilit-baslik{font-size:1.2rem;margin:0 0 6px}
+.kilit-kart #pinGirdi{max-width:260px;margin:14px auto 0;display:block;text-align:center;font-family:var(--font-mono);font-size:1.6rem;letter-spacing:.45em;padding-left:.45em}
+.kilit-kart .dugme{margin-top:14px}
+.kilit-kart .ipucu-metin{margin-top:14px;text-align:left}
+.pin-hata{color:var(--red);font-weight:600;margin:10px 0 0}
+.bolum-liste{list-style:none;margin:12px 0 0;padding:0}
+.bolum-liste li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--border-soft)}
+.bolum-liste li > span{min-width:0;overflow-wrap:anywhere}
+.bolum-liste .dugme{flex:none;min-height:42px;padding:8px 14px}
+.paket-kart .ust-dugme:active{color:var(--red);background:var(--red-dim)}
+progress{display:block;width:100%;height:6px;margin:12px 0 8px;appearance:none;-webkit-appearance:none;border:0;border-radius:3px;background:var(--bg-raised-2);overflow:hidden}
+progress::-webkit-progress-bar{background:var(--bg-raised-2);border-radius:3px}
+.paket-kart progress,.paket-kart progress::-webkit-progress-bar{background:var(--border)}
+progress::-webkit-progress-value{background:var(--brand);border-radius:3px}
+progress::-moz-progress-bar{background:var(--brand);border-radius:3px}
+
+/* özet şeridi */
+.ozet-serit{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:8px;margin:0 0 14px}
+.ozet-serit div{min-width:0;background:var(--bg-panel);border:1px solid var(--border-soft);border-radius:16px;padding:10px 11px;box-shadow:var(--golge-1)}
+.ozet-serit div:first-child b{color:var(--brand)}
+.ozet-serit b{display:block;font-family:var(--font-display);font-size:1.35rem;letter-spacing:-.02em;line-height:1.2;font-variant-numeric:tabular-nums}
+.ozet-serit span{display:block;margin-top:2px;font-family:var(--font-mono);font-size:.64rem;letter-spacing:.03em;line-height:1.3;text-transform:uppercase;color:var(--text-faint)}
+.ozet-serit b span{display:inline;font-size:.8rem;font-weight:500}
+.ozet-serit.bes{grid-template-columns:repeat(6,1fr)}
+.ozet-serit.bes div{grid-column:span 2}
+.ozet-serit.bes div:nth-child(n+4){grid-column:span 3}
+
+/* alanlar: çerçeveli, etiket çerçevede */
+.arama{position:relative;margin:0 0 10px}
+.arama svg{position:absolute;left:16px;top:50%;width:19px;height:19px;transform:translateY(-50%);color:var(--text-faint);pointer-events:none}
+input[type=text],input[type=search],input[type=password],input[type=number],textarea{width:100%;min-height:52px;padding:12px 14px;border:1px solid var(--border-hover);border-radius:var(--radius-m);background:var(--bg-input);color:var(--text);transition:border-color .15s,box-shadow .15s}
+input[type=search]{padding-left:46px;border-radius:var(--radius-hap);border-color:transparent;background:var(--bg-raised);-webkit-appearance:none;appearance:none}
+input::placeholder,textarea::placeholder{color:var(--text-faint);opacity:1}
+input:focus,textarea:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0 1px var(--brand)}
+textarea{display:block;min-height:120px;resize:vertical;line-height:1.45}
+.alan{display:block;position:relative;margin:18px 0 0}
+.alan > .etiket{position:absolute;top:-8px;left:11px;z-index:1;max-width:calc(100% - 22px);padding:0 6px;background:var(--bg-panel);color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.alan:focus-within > .etiket{color:var(--brand)}
+.cipler{display:flex;gap:8px;overflow-x:auto;padding:0 14px 6px;margin:0 -14px 8px;scrollbar-width:none}
+.cipler::-webkit-scrollbar{display:none}
+.cip{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 14px;border-radius:10px;border:1px solid var(--border-hover);background:transparent;color:var(--text-dim);font-size:.86rem;font-weight:600;cursor:pointer}
+.cip svg{display:none;width:16px;height:16px}
+.cip[aria-pressed="true"]{background:var(--brand-kap);border-color:transparent;color:var(--text)}
+.cip[aria-pressed="true"] svg{display:block;color:var(--brand)}
+
+/* soru listesi */
+.grup-baslik{position:sticky;top:var(--ust-h);z-index:5;display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 -14px;padding:10px 18px 8px;
+  background:var(--bg);font-family:var(--font-mono);font-size:.72rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--text-dim)}
+.grup-baslik span:last-child{padding:1px 8px;border-radius:var(--radius-hap);background:var(--bg-raised);font-weight:500}
+.soru-satir{position:relative;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px 10px;padding:13px 16px;margin:0 0 8px;border:1px solid var(--border-soft);
+  border-radius:18px;background:var(--bg-panel);color:var(--text);text-decoration:none;box-shadow:var(--golge-1);overflow:hidden}
+.soru-satir:active{background:var(--bg-raised)}
+.soru-satir.bakildi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--brand)}
+.ss-no{padding:2px 9px;border-radius:8px;background:var(--brand-dim);font-family:var(--font-mono);font-size:.8rem;font-weight:600;color:var(--brand);white-space:nowrap}
+.ss-rozet{justify-self:end;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.ss-baslik{grid-column:1/-1;font-size:.8rem;font-weight:600;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ss-metin{grid-column:1/-1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:.93rem}
+
+/* rozetler */
+.rozet{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:var(--radius-hap);border:0;background:var(--bg-raised);
+  color:var(--text-dim);font-size:.74rem;font-weight:600;white-space:nowrap;line-height:1.6}
+.rozet svg{width:13px;height:13px}
+.rozet.marka{color:var(--brand);background:var(--brand-dim)}
+.rozet.uyari{color:var(--amber);background:var(--amber-dim)}
+.rozet.d-uyumlu{color:var(--green);background:var(--green-dim)}
+.rozet.d-kismen{color:var(--amber);background:var(--amber-dim)}
+.rozet.d-uyumsuz{color:var(--red);background:var(--red-dim)}
+.rozet.d-kapsam_disi{color:var(--gray);background:var(--gray-dim)}
+.rozet.ince{font-weight:500}
+
+/* soru ayrıntısı */
+.madde-baslik{margin:2px 0 4px;font-weight:600;color:var(--brand)}
+.madde{font-family:var(--font-body);font-size:1.06rem;font-weight:500;line-height:1.5;letter-spacing:0;margin:6px 0 10px;white-space:pre-line}
+.yontem{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0}
+details.acilir{border-top:1px solid var(--border-soft);margin-top:8px}
+details.acilir summary{min-height:48px;display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:600;color:var(--text);list-style:none}
+details.acilir summary::-webkit-details-marker{display:none}
+details.acilir summary > svg:first-child{width:19px;height:19px;color:var(--brand)}
+details.acilir summary::after{content:"";width:8px;height:8px;margin:0 6px 4px auto;border-right:2px solid var(--text-dim);border-bottom:2px solid var(--text-dim);transform:rotate(45deg);transition:transform .15s}
+details.acilir[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
+.uzun{white-space:pre-line;overflow-wrap:anywhere;font-size:.94rem;color:var(--text);padding:0 0 8px}
+.satir{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--border-soft)}
+.satir:first-of-type{border-top:0}
+.satir.dikey{display:block}
+.satir.dikey .etiket{display:block;margin-bottom:2px}
+.masaustu h2 .etiket{margin-left:auto}
+.segment{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.segment button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:6px 8px;border-radius:var(--radius-m);border:1px solid var(--border-hover);background:transparent;color:var(--text-dim);font-weight:600;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.segment button svg{width:20px;height:20px}
+.segment button[aria-pressed="true"][data-durum="uyumlu"]{background:var(--green-dim);border-color:var(--green);color:var(--green)}
+.segment button[aria-pressed="true"][data-durum="kismen"]{background:var(--amber-dim);border-color:var(--amber);color:var(--amber)}
+.segment button[aria-pressed="true"][data-durum="uyumsuz"]{background:var(--red-dim);border-color:var(--red);color:var(--red)}
+.segment button[aria-pressed="true"][data-durum="kapsam_disi"]{background:var(--gray-dim);border-color:var(--gray);color:var(--text)}
+.secim{display:flex;align-items:center;gap:14px;min-height:52px;cursor:pointer}
+.secim > span{flex:1;min-width:0}
+.secim > svg{width:34px;height:34px;padding:8px;border-radius:11px;background:var(--brand-dim);color:var(--brand)}
+.secim + .secim{border-top:1px solid var(--border-soft)}
+.secim input{flex:none;margin:0;cursor:pointer;-webkit-appearance:none;appearance:none;position:relative;transition:background .15s,border-color .15s}
+.secim input[type=checkbox]{order:2;width:52px;height:32px;border-radius:16px;border:2px solid var(--border-hover);background:var(--bg-raised)}
+.secim input[type=checkbox]::before{content:"";position:absolute;top:50%;left:6px;width:16px;height:16px;margin-top:-8px;border-radius:50%;background:var(--text-dim);transition:left .15s,width .15s,height .15s,margin .15s,background .15s}
+.secim input[type=checkbox]:checked{background:var(--brand);border-color:var(--brand)}
+.secim input[type=checkbox]:checked::before{left:22px;width:24px;height:24px;margin-top:-12px;background:var(--on-brand)}
+.secim input[type=checkbox]:disabled{opacity:.55;cursor:default}
+.secim input[type=radio]{width:22px;height:22px;border-radius:50%;border:2px solid var(--border-hover);background:transparent}
+.secim input[type=radio]::before{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--brand);transform:scale(0);transition:transform .15s}
+.secim input[type=radio]:checked{border-color:var(--brand)}
+.secim input[type=radio]:checked::before{transform:scale(1)}
+.foto-izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;margin-top:14px}
+.foto-izgara:empty{display:none}
+.foto-izgara button{position:relative;aspect-ratio:1/1;padding:0;border:0;border-radius:var(--radius-m);overflow:hidden;background:var(--bg-raised);cursor:pointer}
+.foto-izgara img{display:block;width:100%;height:100%;object-fit:cover}
+.foto-uzanti{display:grid;place-items:center;height:100%;font-family:var(--font-mono);font-size:.8rem;color:var(--text-dim);text-transform:uppercase}
+
+/* alt gezinme çubuğu (soru ekranında eylem çubuğu) */
+.alt-cubuk{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;align-items:stretch;justify-content:center;gap:4px;min-height:var(--alt-h);padding:8px 8px;
+  padding-bottom:max(8px,env(safe-area-inset-bottom));background:var(--bg-panel);border-top:1px solid var(--border-soft)}
+.alt-cubuk:empty{display:none}
+.sekme{flex:1 1 0;max-width:150px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:2px 0;border:0;background:transparent;
+  color:var(--text-dim);font-size:.74rem;font-weight:600;letter-spacing:.01em;text-decoration:none;cursor:pointer}
+.sekme-ikon{display:grid;place-items:center;width:62px;height:32px;border-radius:16px;transition:background .18s}
+.sekme-ikon svg{width:23px;height:23px}
+.sekme:active .sekme-ikon{background:var(--bg-raised-2)}
+.sekme[aria-current="page"]{color:var(--text)}
+.sekme[aria-current="page"] .sekme-ikon{background:var(--brand-kap);color:var(--brand)}
+.sekme[aria-disabled="true"]{opacity:.38;cursor:default}
+.sekme[aria-disabled="true"]:active .sekme-ikon{background:transparent}
+.alt-cubuk.eylem{align-items:center;gap:10px;padding-left:14px;padding-right:14px}
+.alt-cubuk.eylem > .dugme.birincil{flex:1;max-width:420px;min-height:52px}
+
+/* bildirim */
+.bildirim{position:fixed;left:50%;bottom:calc(var(--alt-h) + 14px + env(safe-area-inset-bottom));z-index:60;max-width:calc(100% - 28px);width:max-content;
+  transform:translate(-50%,16px);opacity:0;pointer-events:none;padding:13px 18px;border:0;border-radius:var(--radius-m);background:var(--text);color:var(--bg);
+  box-shadow:var(--golge-2);font-size:.92rem;font-weight:500;transition:opacity .18s,transform .18s}
+.bildirim.acik{opacity:1;transform:translate(-50%,0)}
+.bildirim.hata{background:var(--red);color:#fff}
+
+/* onay penceresi */
+dialog.onay{width:min(420px,calc(100% - 40px));padding:24px 24px 16px;border:0;border-radius:28px;background:var(--bg-raised);color:var(--text);box-shadow:var(--golge-2)}
+dialog.onay::backdrop{background:var(--perde)}
+dialog.onay p{margin:0 0 20px;white-space:pre-line}
+dialog.onay .dugme-sira{justify-content:flex-end}
+dialog.onay .dugme-sira > .dugme{flex:0 0 auto;min-height:44px}
+
+/* fotoğraf gösterici */
+.gorucu{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:var(--gorucu-zemin);color:var(--gorucu-metin)}
+.kamera{position:fixed;inset:0;z-index:55;display:flex;flex-direction:column;background:#000;color:#fff}
+.kamera[hidden]{display:none}
+.kamera .ust-dugme{color:#fff}.kamera-bilgi{flex:1;min-width:0;font-size:.9rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kamera-sahne{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.kamera-sahne video{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;background:#000}
+.kamera-sahne.cekildi video{opacity:.35;transition:opacity .05s}
+.kamera-alt{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:14px 18px;padding-bottom:max(18px,env(safe-area-inset-bottom))}
+.kamera-say{font-family:var(--font-mono);font-size:.85rem}
+.deklansor{width:72px;height:72px;border-radius:50%;border:4px solid #fff;background:transparent;padding:0;position:relative;cursor:pointer}
+.deklansor::after{content:"";position:absolute;inset:5px;border-radius:50%;background:#fff;transition:transform .08s}
+.deklansor:active::after{transform:scale(.88)}.deklansor:disabled{opacity:.5}
+.kamera-bitti{justify-self:end;background:rgba(255,255,255,.14);color:#fff;border-color:transparent}
+.gorucu-ust{display:flex;align-items:center;gap:6px;padding:6px 10px;padding-top:max(6px,env(safe-area-inset-top))}
+.gorucu-ust .ust-dugme{color:var(--gorucu-metin)}
+.gorucu-ust .ust-dugme:active,.gorucu-ust .ust-dugme:hover{background:rgba(255,255,255,.12)}
+.gorucu-bilgi{flex:1;min-width:0;font-size:.82rem;overflow-wrap:anywhere}
+.gorucu-resim{flex:1;min-height:0;display:grid;place-items:center;overflow:auto;touch-action:pinch-zoom pan-x pan-y}
+.gorucu-resim img{max-width:100%;max-height:100%;object-fit:contain}
+.gorucu-alt{display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 14px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+.gorucu-alt .dugme{color:var(--gorucu-metin);border-color:rgba(255,255,255,.28)}
+.gorucu-alt .dugme.tehlike{flex:1;max-width:260px;color:#ff8a86;border-color:#ea5b57;background:rgba(234,91,87,.16)}
+
+.ilerleme{margin:14px 0 0}
+.ilerleme progress{height:8px}
+.hazir{margin-top:14px;padding:14px 16px;border:0;border-radius:18px;background:var(--green-dim)}
+.hazir-ust{display:flex;align-items:center;gap:12px}
+.hazir-ust > svg{width:38px;height:38px;padding:8px;border-radius:50%;background:var(--green);color:var(--bg-panel)}
+.hazir b{overflow-wrap:anywhere}
+.hazir .dugme-sira{margin-top:12px}
+noscript p{margin:20px;padding:14px;border:1px solid var(--amber);border-radius:var(--radius-m)}
+
+/* BALONLAR:CSS:BASLA */
+/* BALONLAR 1.0 — temalı ipucu balonu ve (i) bilgi penceresi (arayuz-tasarim-sistemi §8–§9).
+   Renkler uygulamanın belirteçlerinden: --ib-* tanımlıysa onlar, yoksa tasarım sistemi belirteçleri. */
+.ipucu-balon{ position:fixed; z-index:10000; left:0; top:0; max-width:min(360px, calc(100vw - 24px)); padding:8px 11px;
+  border-radius:var(--ib-yaricap, var(--radius-m, 10px)); background:var(--ib-zemin, var(--bg-panel, #fff));
+  color:var(--ib-metin, var(--text, #1b2430)); border:1px solid var(--ib-kenar, var(--border, #d7dde2));
+  box-shadow:var(--ib-golge, 0 10px 28px rgba(0,0,0,.22)); font:12.5px/1.45 var(--ib-font, var(--font-body, system-ui, sans-serif));
+  white-space:pre-line; text-align:left; pointer-events:none; opacity:0; transform:translateY(3px);
+  transition:opacity .12s ease, transform .12s ease; }
+.ipucu-balon.acik{ opacity:1; transform:none; }
+.bilgi-dgm{ display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; margin-left:8px; padding:0;
+  border-radius:50%; border:1px solid var(--ib-kenar, var(--border, #d7dde2)); background:var(--ib-yukselti, var(--bg-raised, #f3f5f7));
+  color:var(--ib-soluk, var(--text-dim, #5b6b78)); cursor:pointer; font:600 11.5px/1 var(--ib-font-baslik, var(--font-display, var(--ib-font, system-ui, sans-serif)));
+  vertical-align:middle; text-transform:none; letter-spacing:0; flex:0 0 auto; }
+.bilgi-dgm:hover, .bilgi-dgm[aria-expanded="true"]{ border-color:var(--ib-vurgu-cizgi, var(--brand-line, currentColor));
+  color:var(--ib-vurgu, var(--brand, #1f6fa8)); background:var(--ib-vurgu-zemin, var(--brand-dim, rgba(31,111,168,.12))); }
+.bilgi-dgm:focus-visible{ outline:2px solid var(--ib-vurgu, var(--brand, #1f6fa8)); outline-offset:2px; }
+.bilgi-pencere{ position:fixed; z-index:10001; left:0; top:0; width:min(560px, calc(100vw - 24px)); max-height:min(62vh, 520px);
+  overflow:auto; padding:14px 18px 16px; border-radius:var(--ib-yaricap-buyuk, var(--radius-l, 16px));
+  background:var(--ib-zemin, var(--bg-panel, #fff)); color:var(--ib-soluk, var(--text-dim, #5b6b78));
+  border:1px solid var(--ib-kenar, var(--border, #d7dde2)); box-shadow:var(--ib-golge-buyuk, 0 18px 48px rgba(0,0,0,.26));
+  font:12.5px/1.6 var(--ib-font, var(--font-body, system-ui, sans-serif)); text-align:justify; hyphens:auto; }
+.bilgi-pencere[hidden]{ display:none; }
+.bilgi-pencere .bp-ust{ display:flex; align-items:center; gap:10px; margin:0 0 8px; text-align:left; }
+.bilgi-pencere .bp-baslik{ flex:1; font:600 13px/1.3 var(--ib-font-baslik, var(--font-display, var(--ib-font, system-ui, sans-serif)));
+  color:var(--ib-metin, var(--text, #1b2430)); }
+.bilgi-pencere .bp-kapat{ width:26px; height:26px; border-radius:50%; border:1px solid var(--ib-kenar, var(--border, #d7dde2));
+  background:var(--ib-yukselti, var(--bg-raised, #f3f5f7)); color:var(--ib-soluk, var(--text-dim, #5b6b78)); cursor:pointer; font-size:15px; line-height:1; }
+.bilgi-pencere .bp-kapat:hover{ color:var(--ib-metin, var(--text, #1b2430)); }
+.bilgi-pencere p{ margin:0 0 8px; }
+.bilgi-pencere b{ color:var(--ib-metin, var(--text, #1b2430)); }
+.bilgi-tasindi{ display:none !important; }
+.metin-iki-yana{ text-align:justify; hyphens:auto; max-width:none; }
+@media (prefers-reduced-motion: reduce){ .ipucu-balon{ transition:none; } }
+/* BALONLAR:CSS:BITTI */
+</style>
+</head>
+<body>
+<header class="ust">
+  <button type="button" class="ust-dugme bos" id="btnGeri" data-is="geri" aria-label="Geri" data-ipucu="Geri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg></button>
+  <span class="ust-marka" id="ustMarka" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
+  <div class="ust-baslik" id="ustBaslik"><b>Saha Denetimi</b></div>
+  <span class="ust-durum" id="ustDurum"></span>
+</header>
+<main id="ana" aria-live="polite">
+  <noscript><p>Saha Denetimi JavaScript gerektirir. Tarayıcı ayarlarından JavaScript'i açın ya da Android uygulamasını kullanın.</p></noscript>
+</main>
+<nav class="alt-cubuk" id="altCubuk" aria-label="Gezinme"></nav>
+<input type="file" id="girdiPaket" accept=".json,application/json,text/plain" hidden>
+<input type="file" id="girdiKamera" accept="image/*" capture="environment" hidden>
+<input type="file" id="girdiGaleri" accept="image/*" multiple hidden>
+<div class="bildirim" id="bildirim" role="status" aria-live="polite"></div>
+<div class="guncelleme" id="guncelleme" role="status" hidden><span>Uygulamanın yeni sürümü hazır.</span><button type="button" class="dugme birincil" data-is="pwa-yenile">Yenile</button></div>
+<dialog class="onay" id="onayPencere"><form method="dialog"><p id="onayMetin"></p><div class="dugme-sira"><button class="dugme sade" value="hayir">Vazgeç</button><button class="dugme birincil" value="evet" id="onayEvet">Tamam</button></div></form></dialog>
+<div class="kamera" id="kamera" hidden role="dialog" aria-modal="true" aria-label="Kamera">
+  <div class="gorucu-ust"><button type="button" class="ust-dugme" data-is="kamera-kapat" aria-label="Kamerayı kapat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <span class="kamera-bilgi" id="kameraBilgi"></span>
+    <button type="button" class="ust-dugme" data-is="kamera-cevir" aria-label="Ön / arka kamera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 15a8 8 0 0 1-14 3l-2-2"/><path d="M20 4v4h-4M4 20v-4h4"/></svg></button></div>
+  <div class="kamera-sahne"><video id="kameraVideo" autoplay playsinline muted></video></div>
+  <div class="kamera-alt"><span class="kamera-say" id="kameraSay"></span><button type="button" class="deklansor" data-is="kamera-cek" aria-label="Fotoğraf çek"></button><button type="button" class="dugme kamera-bitti" data-is="kamera-kapat">Bitti</button></div>
+</div>
+<div class="gorucu" id="gorucu" hidden role="dialog" aria-modal="true" aria-label="Fotoğraf">
+  <div class="gorucu-ust"><button type="button" class="ust-dugme" data-is="gorucu-kapat" aria-label="Kapat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="gorucu-bilgi" id="gorucuBilgi"></div></div>
+  <div class="gorucu-resim" id="gorucuResim"></div>
+  <div class="gorucu-alt"><button type="button" class="dugme yuvarlak" data-is="gorucu-onceki" aria-label="Önceki fotoğraf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><button type="button" class="dugme tehlike" data-is="gorucu-sil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/></svg> Sil</button><button type="button" class="dugme yuvarlak" data-is="gorucu-sonraki" aria-label="Sonraki fotoğraf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
+</div>
+
+<script>
+/* SAHA:SAF:BASLA */
+/* Saf işlevler (DOM yok): paket doğrulama, dosya adı, süzgeç, dönüş paketi (Sektorel-Aktarim, kaynak: "saha") ve ZIP (sıkıştırmasız).
+   Birim testleri bu bloğu ayrı çalıştırır (tests/saha_denetim.test.js). */
+const SAHA_APP_SURUM = "1.3.0";
+const SAHA_TUR = "Sektorel-Saha", SAHA_SURUM = 1;
+const AKTARIM_TUR = "Sektorel-Aktarim", AKTARIM_SURUM = 1;
+const DURUM_SIRA = ["uyumlu", "kismen", "uyumsuz", "kapsam_disi"];
+const DURUM_AD = { uyumlu: "Tam Uyum", kismen: "Kısmen Uyum", uyumsuz: "Uyumsuz", kapsam_disi: "Kapsam Dışı" };
+const PAKET_AZAMI = 40 * 1024 * 1024, SORU_AZAMI = 5000;
+
+/* Masaüstündeki kanitAscii ile aynı (dosya adları iki tarafta aynı kurala uyar). */
+function kanitAscii(s){
+  const M = { "ç":"c","Ç":"C","ğ":"g","Ğ":"G","ı":"i","İ":"I","ö":"o","Ö":"O","ş":"s","Ş":"S","ü":"u","Ü":"U" };
+  return String(s || "").replace(/[çÇğĞıİöÖşŞüÜ]/g, c => M[c]).normalize("NFKD").replace(/[̀-ͯ]/g, "")
+    .replace(/[^A-Za-z0-9_.-]+/g, "-").replace(/-{2,}/g, "-").replace(/^[-.]+|[-.]+$/g, "");
+}
+const metinKes = (v, n) => typeof v === "string" ? v.slice(0, n) : (typeof v === "number" && isFinite(v) ? String(v) : "");
+const trKucuk = s => String(s || "").toLocaleLowerCase("tr-TR");
+function basitOzet(s){ let h = 2166136261; for(let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
+const tarihMi = v => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
+
+/* Güvenilmez veri: masaüstünden gelen saha paketi. Hata iletisi Türkçe, kullanıcıya gösterilir. */
+function paketDogrula(metin){
+  if(typeof metin !== "string" || !metin.trim()) throw new Error("Dosya boş.");
+  if(metin.length > PAKET_AZAMI) throw new Error("Dosya çok büyük (40 MB üstü); saha paketi olamaz.");
+  let j;
+  try{ j = JSON.parse(metin.replace(/^﻿/, "")); }catch(e){ throw new Error("Dosya okunamadı: geçerli bir saha paketi (JSON) değil."); }
+  if(!j || typeof j !== "object" || Array.isArray(j)) throw new Error("Dosya bir saha paketi değil.");
+  if(j.tur === AKTARIM_TUR) throw new Error("Bu dosya bir dönüş / aktarım paketi; masaüstü uygulamasına yüklenir. Telefonda masaüstünden indirilen “Saha_Paketi_….json” dosyasını açın.");
+  if(j.tur !== SAHA_TUR) throw new Error("Bu dosya bir saha paketi değil. Masaüstünde Dosya ve Kayıt → Saha uygulaması bölümünden “Saha Paketini İndir” ile hazırlanan dosyayı açın.");
+  if(!Number.isInteger(j.format) || j.format < 1) throw new Error("Saha paketinin biçim bilgisi bozuk.");
+  if(j.format > SAHA_SURUM) throw new Error(`Paket bu uygulamadan daha yeni bir sürümle hazırlanmış (biçim ${j.format}); Saha Denetimi uygulamasını güncelleyin.`);
+  if(!Array.isArray(j.sorular) || !j.sorular.length) throw new Error("Pakette soru yok.");
+  if(j.sorular.length > SORU_AZAMI) throw new Error(`Pakette çok fazla soru var (en çok ${SORU_AZAMI}).`);
+  const gorulen = new Set(), sorular = [];
+  for(const q of j.sorular){
+    if(!q || typeof q !== "object" || Array.isArray(q)) continue;
+    const no = (metinKes(q.no, 80) || metinKes(q.noKodu, 80)).trim();
+    if(!no || gorulen.has(no)) continue;
+    gorulen.add(no);
+    const kb = q.kb && typeof q.kb === "object" && !Array.isArray(q.kb) ? { aciklama: metinKes(q.kb.aciklama, 500), kimden: metinKes(q.kb.kimden, 120), hedef: tarihMi(q.kb.hedef) ? q.kb.hedef : "" } : null;
+    sorular.push({ no, noKodu: metinKes(q.noKodu, 80).trim(), grup: metinKes(q.grup, 200).trim(), madde: metinKes(q.madde, 8000), soru: metinKes(q.soru, 8000),
+      aciklama: metinKes(q.aciklama, 8000), ornek: metinKes(q.ornek, 4000), seviye: metinKes(q.seviye, 40), kritiklik: metinKes(q.kritiklik, 40),
+      yontem: Array.isArray(q.yontem) ? q.yontem.slice(0, 6).map(y => metinKes(y, 40).trim()).filter(Boolean) : [],
+      s: DURUM_SIRA.includes(q.s) ? q.s : null, n: metinKes(q.n, 4000), kb, kanit: Math.max(0, Math.min(99999, parseInt(q.kanit, 10) || 0)) });
+  }
+  if(!sorular.length) throw new Error("Pakette okunabilir soru yok.");
+  const d = j.denetim && typeof j.denetim === "object" && !Array.isArray(j.denetim) ? j.denetim : {};
+  return { tur: SAHA_TUR, format: j.format, paketId: /^[A-Za-z0-9_-]{1,40}$/.test(j.paketId || "") ? j.paketId : "P" + basitOzet(metin),
+    appVersion: /^\d{1,4}\.\d{1,4}\.\d{1,6}$/.test(j.appVersion || "") ? j.appVersion : "", olusturma: metinKes(j.olusturma, 40), dolduran: metinKes(j.dolduran, 60),
+    denetim: { id: metinKes(d.id, 80), ad: metinKes(d.ad, 200), kurulus: metinKes(d.kurulus, 200) },
+    kontrolListesi: metinKes(j.kontrolListesi, 300), listeAdi: metinKes(j.listeAdi, 200), kaynakProfili: metinKes(j.kaynakProfili, 40),
+    fingerprint: metinKes(j.fingerprint, 200), kapsam: metinKes(j.kapsam, 300), sorular };
+}
+
+const iki = n => String(n).padStart(2, "0");
+const damga = d => `${d.getFullYear()}${iki(d.getMonth() + 1)}${iki(d.getDate())}-${iki(d.getHours())}${iki(d.getMinutes())}${iki(d.getSeconds())}`;
+const gunIso = d => `${d.getFullYear()}-${iki(d.getMonth() + 1)}-${iki(d.getDate())}`;
+/* Fotoğraf adı: <soru no>_saha_<yyyyAAgg-ssddss>[-n].<uzantı>; pakette benzersiz (küçük-büyük harf duyarsız). */
+function fotoAdi(kod, d, kullanilan, uz){
+  const u = /^[a-z0-9]{1,5}$/.test(uz || "") ? uz : "jpg";
+  const kok = (kanitAscii(kod).slice(0, 60) || "soru") + "_saha_" + damga(d);
+  let ad = `${kok}.${u}`, i = 2;
+  while(kullanilan.has(ad.toLowerCase())) ad = `${kok}-${i++}.${u}`;
+  return ad;
+}
+const cevapDolu = (c, foto) => !!(c && (c.bakildi || DURUM_SIRA.includes(c.s) || (c.n && c.n.trim()) || (c.kb && c.kb.acik))) || foto > 0;
+const yerindeMi = q => (q.yontem || []).some(y => trKucuk(y).trim() === "yerinde");
+const SUZGECLER = [["hepsi", "Tümü"], ["bakilmadi", "Bakılmadı"], ["bakildi", "Bakıldı"], ["fotolu", "Fotoğraflı"], ["kb", "Kanıt bekleniyor"], ["yerinde", "Yöntemi yerinde"]];
+/* Soru listesi süzgeci. C: no → saha cevabı, FS: no → fotoğraf sayısı. */
+function soruSuz(sorular, C, FS, s){
+  const kelimeler = trKucuk(s.ara || "").split(/\s+/).filter(Boolean);
+  return sorular.filter(q => {
+    const c = C[q.no] || {}, f = FS[q.no] || 0, dolu = cevapDolu(c, f);
+    if(s.suzgec === "bakilmadi" && dolu) return false;
+    if(s.suzgec === "bakildi" && !dolu) return false;
+    if(s.suzgec === "fotolu" && !f) return false;
+    if(s.suzgec === "kb" && !(c.kb && c.kb.acik) && !q.kb) return false;
+    if(s.suzgec === "yerinde" && !yerindeMi(q)) return false;
+    if(kelimeler.length){
+      const t = trKucuk([q.noKodu, q.no, q.grup, q.madde, q.soru].join(" "));
+      if(!kelimeler.every(w => t.includes(w))) return false;
+    }
+    return true;
+  });
+}
+/* F: no → fotoğraf kayıtları ({ boyut }) */
+function ozetSay(P, C, F){
+  const o = { toplam: P.sorular.length, bakildi: 0, deg: 0, not: 0, kb: 0, foto: 0, bayt: 0 };
+  P.sorular.forEach(q => {
+    const c = C[q.no] || {}, L = F[q.no] || [];
+    o.foto += L.length; L.forEach(f => { o.bayt += Number(f.boyut) || 0; });
+    if(cevapDolu(c, L.length)) o.bakildi++;
+    if(DURUM_SIRA.includes(c.s)) o.deg++;
+    if(c.n && c.n.trim()) o.not++;
+    if(c.kb && c.kb.acik) o.kb++;
+  });
+  return o;
+}
+/* Dönüş paketi: masaüstünün aktarım biçimi (Sektorel-Aktarim, format 1) + kaynak: "saha". Yalnız sahada dokunulan maddeler girer;
+   sahada bakılan maddede denetim şekli "yerinde". Fotoğraflar kanit "saha" kaynağıyla, kanitlar/<ad> yolunda. */
+function aktarimKur(P, C, F, ust){
+  const sorular = [], fotolar = [];
+  P.sorular.forEach(q => {
+    const c = C[q.no] || {}, L = F[q.no] || [];
+    if(!cevapDolu(c, L.length)) return;
+    const e = { no: q.no, noKodu: q.noKodu, madde: q.madde, s: DURUM_SIRA.includes(c.s) ? c.s : null, d: "yerinde", n: String(c.n || "").trim(),
+      k: L.map(f => { const m = { ad: f.ad, tur: f.tur, boyut: f.boyut, eklenme: f.eklenme, kaynak: "saha", dosya: "kanitlar/" + f.ad };
+        if(ust.dolduran) m.ekleyen = ust.dolduran;
+        if(/^[0-9a-f]{64}$/.test(f.sha256 || "")) m.sha256 = f.sha256;
+        return m; }) };
+    if(c.kb && c.kb.acik) e.kb = { acik: true, aciklama: String(c.kb.aciklama || "").slice(0, 2000), kimden: String(c.kb.kimden || "").slice(0, 120), istenme: tarihMi(c.kb.istenme) ? c.kb.istenme : ust.bugun };
+    sorular.push(e); L.forEach(f => fotolar.push(f));
+  });
+  const j = { tur: AKTARIM_TUR, format: AKTARIM_SURUM, kaynak: "saha", appVersion: P.appVersion || "", sahaUygulamasi: "Saha Denetimi " + SAHA_APP_SURUM,
+    olusturma: ust.olusturma, dolduran: ust.dolduran, paketId: P.paketId, denetim: P.denetim, kontrolListesi: P.kontrolListesi, listeAdi: P.listeAdi,
+    kaynakProfili: P.kaynakProfili, fingerprint: P.fingerprint, soruSayisi: P.sorular.length, kanit: { dosya: fotolar.length, eksik: 0, hafif: false }, notlar: [], sorular };
+  return { j, fotolar };
+}
+function okuMetni(j){
+  return `Saha Denetimi — dönüş paketi\r\n\r\nDenetim: ${j.denetim.ad || "—"}\r\nDolduran: ${j.dolduran}\r\nOluşturma: ${j.olusturma}\r\nUygulama: ${j.sahaUygulamasi}\r\n`
+    + `İçerik: denetim.json (saha değerlendirmesi, notlar, "kanıt bekleniyor" işaretleri; ${j.sorular.length} madde) ve kanitlar/ klasöründe ${j.kanit.dosya} fotoğraf.\r\n\r\n`
+    + `Bu ZIP'i AÇMANIZA GEREK YOK: masaüstündeki Sektörel Denetim ve Tetkik uygulamasında denetimi açıp "Dosya ve Kayıt → Saha uygulaması → Saha Paketini Seç (.zip)" ile seçin; `
+    + `önizlemede çakışmaları seçip birleştirin. Birleştirme geri alınabilir.\r\n\r\nGizlilik: paket kuruluşa ait bilgi ve fotoğraf içerir; genele açık yapay zekâ uygulamalarına yüklemeyin.\r\n`;
+}
+const CRC_TABLO = (() => { const t = new Uint32Array(256); for(let n = 0; n < 256; n++){ let c = n; for(let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u8, onceki){
+  let c = ((onceki === undefined ? 0 : onceki) ^ 0xFFFFFFFF) >>> 0;
+  for(let i = 0; i < u8.length; i++) c = CRC_TABLO[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+function dosZaman(d){
+  const t = d instanceof Date && !isNaN(d) ? d : new Date();
+  return { saat: (t.getHours() << 11) | (t.getMinutes() << 5) | (t.getSeconds() >> 1), gun: ((Math.min(2107, Math.max(1980, t.getFullYear())) - 1980) << 9) | ((t.getMonth() + 1) << 5) | t.getDate() };
+}
+/* Sıkıştırmasız (stored) ZIP parçaları: Blob([...]) ile birleştirilir, büyük dosyalar belleğe kopyalanmaz.
+   girdiler: [{ ad, veri: Uint8Array | Blob, boyut, crc, tarih }] */
+function zipParcalari(girdiler){
+  if(girdiler.length > 65535) throw new Error("Pakette çok fazla dosya var.");
+  const enc = new TextEncoder(), parcalar = [], merkez = [];
+  let ofset = 0;
+  for(const g of girdiler){
+    const ad = enc.encode(g.ad), z = dosZaman(g.tarih);
+    const h = new Uint8Array(30 + ad.length), v = new DataView(h.buffer);
+    v.setUint32(0, 0x04034b50, true); v.setUint16(4, 20, true); v.setUint16(6, 0x0800, true); v.setUint16(8, 0, true);
+    v.setUint16(10, z.saat, true); v.setUint16(12, z.gun, true); v.setUint32(14, g.crc >>> 0, true); v.setUint32(18, g.boyut, true); v.setUint32(22, g.boyut, true);
+    v.setUint16(26, ad.length, true); v.setUint16(28, 0, true); h.set(ad, 30);
+    const m = new Uint8Array(46 + ad.length), w = new DataView(m.buffer);
+    w.setUint32(0, 0x02014b50, true); w.setUint16(4, 20, true); w.setUint16(6, 20, true); w.setUint16(8, 0x0800, true); w.setUint16(10, 0, true);
+    w.setUint16(12, z.saat, true); w.setUint16(14, z.gun, true); w.setUint32(16, g.crc >>> 0, true); w.setUint32(20, g.boyut, true); w.setUint32(24, g.boyut, true);
+    w.setUint16(28, ad.length, true); w.setUint32(42, ofset, true); m.set(ad, 46);
+    parcalar.push(h, g.veri); merkez.push(m);
+    ofset += h.length + g.boyut;
+    if(ofset > 0xFFFFFFFF) throw new Error("Paket 4 GB sınırını aşıyor; fotoğrafları birkaç pakete bölün.");
+  }
+  const mBoy = merkez.reduce((a, x) => a + x.length, 0), son = new Uint8Array(22), s = new DataView(son.buffer);
+  s.setUint32(0, 0x06054b50, true); s.setUint16(8, girdiler.length, true); s.setUint16(10, girdiler.length, true); s.setUint32(12, mBoy, true); s.setUint32(16, ofset, true);
+  return parcalar.concat(merkez, [son]);
+}
+const boyutYaz = b => b >= 1048576 ? (b / 1048576).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(b / 1024)) + " KB";
+/* Dönüş paketinin bölüm dosyası adı: <zip adı>[_b02-05].sdz */
+function bolumAdi(zipAd, no, toplam){
+  return String(zipAd).replace(/\.zip$/i, "") + (toplam > 1 ? "_b" + String(no).padStart(2, "0") + "-" + String(toplam).padStart(2, "0") : "") + ".sdz";
+}
+function donusAdi(P, d){
+  return "Saha_Donus_" + (kanitAscii(P.denetim.ad || "denetim").slice(0, 40) || "denetim") + "_" + gunIso(d) + "_" + iki(d.getHours()) + "-" + iki(d.getMinutes()) + ".zip";
+}
+/* SIFRE:BASLA */
+/* Saha paketi şifrelemesi (masaüstü ve telefon uygulamasında BİREBİR AYNI blok; tests/saha_denetim.test.js eşitliği denetler).
+   AES-256-GCM (WebCrypto). Anahtar: 6 haneli PIN → PBKDF2-HMAC-SHA-256 (SIFRE_YINELEME tur, pakete özel rastgele tuz).
+   Zarf: küçük metin (saha paketi) → JSON { tur, format, icerik, paketId, sifre, kdf, iv, veri }.
+   Kap: büyük ikili veri (dönüş ZIP'i) → bir ya da birden çok bölüm dosyası. Bölüm = imza "SDSK1\n" + başlık uzunluğu (u32 BE) + başlık (JSON)
+   + ardışık şifreli parçalar. Açık metin SIFRE_PARCA baytlık parçalara bölünür; her parça ayrı şifrelenir (IV = önek 8 bayt + parça sırası,
+   ek doğrulama verisi = kimlik + parça sırası + "son parça" işareti): sıra değişikliği, eksik bölüm ve kırpılma çözmede yakalanır. */
+const SIFRE_TUR = "Sektorel-Sifreli", SIFRE_SURUM = 1, SIFRE_AD = "AES-256-GCM", SIFRE_KDF = "PBKDF2-HMAC-SHA-256";
+const SIFRE_YINELEME = 1200000, SIFRE_PARCA = 524288, SIFRE_ETIKET = 16, SIFRE_IMZA = [0x53, 0x44, 0x53, 0x4B, 0x31, 0x0A];
+const SIFRE_HATA = "PIN yanlış ya da dosya bozuk.";
+const pinGecerli = p => typeof p === "string" && /^\d{6}$/.test(p);
+const sifreVar = () => typeof crypto === "object" && !!crypto && !!crypto.subtle && typeof crypto.getRandomValues === "function";
+const sifreRastgele = n => crypto.getRandomValues(new Uint8Array(n));
+function pinUret(){
+  const u = new Uint32Array(1);
+  do crypto.getRandomValues(u); while(u[0] >= 4294000000);     // 10^6'nın katı: her PIN eşit olasılıklı
+  return String(u[0] % 1000000).padStart(6, "0");
+}
+function b64Yaz(u8){ let s = ""; for(let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
+function b64Oku(s, boy){
+  if(typeof s !== "string" || !/^[A-Za-z0-9+/]*={0,2}$/.test(s)) throw new Error("Şifreli dosyanın başlığı bozuk.");
+  const t = atob(s), u = new Uint8Array(t.length);
+  for(let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i);
+  if(boy != null && u.length !== boy) throw new Error("Şifreli dosyanın başlığı bozuk.");
+  return u;
+}
+function kdfOku(k){
+  if(!k || typeof k !== "object" || k.ad !== SIFRE_KDF || !Number.isInteger(k.yineleme) || k.yineleme < 100000 || k.yineleme > 20000000) throw new Error("Şifreli dosyanın anahtar bilgisi bozuk ya da desteklenmiyor.");
+  return { yineleme: k.yineleme, tuz: b64Oku(k.tuz, 16) };
+}
+const kdfYaz = k => ({ ad: SIFRE_KDF, yineleme: k.yineleme, tuz: b64Yaz(k.tuz) });
+const kdfYeni = () => ({ yineleme: SIFRE_YINELEME, tuz: sifreRastgele(16) });
+async function anahtarTuret(pin, kdf){
+  if(!pinGecerli(pin)) throw new Error("PIN 6 haneli bir sayı olmalı.");
+  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: kdf.tuz, iterations: kdf.yineleme }, k, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+}
+const sifreEk = ek => typeof ek === "string" ? new TextEncoder().encode(ek) : ek;
+async function gcmSifrele(anahtar, u8, ek, iv){
+  const v = iv || sifreRastgele(12);
+  return { iv: v, veri: new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: v, additionalData: sifreEk(ek), tagLength: 128 }, anahtar, u8)) };
+}
+async function gcmCoz(anahtar, iv, veri, ek){
+  try{ return new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv, additionalData: sifreEk(ek), tagLength: 128 }, anahtar, veri)); }
+  catch(e){ throw new Error(SIFRE_HATA); }
+}
+/* ---- zarf ---- */
+const zarfEk = (icerik, paketId) => SIFRE_TUR + "|" + SIFRE_SURUM + "|" + icerik + "|" + paketId;
+async function zarfKur(anahtar, kdf, icerik, paketId, metin){
+  const r = await gcmSifrele(anahtar, new TextEncoder().encode(metin), zarfEk(icerik, paketId));
+  return JSON.stringify({ tur: SIFRE_TUR, format: SIFRE_SURUM, icerik, paketId, sifre: SIFRE_AD, kdf: kdfYaz(kdf), iv: b64Yaz(r.iv), veri: b64Yaz(r.veri) });
+}
+function sifreBaslikOku(j){
+  if(!j || typeof j !== "object" || Array.isArray(j) || j.tur !== SIFRE_TUR) throw new Error("Dosya şifreli bir saha paketi değil.");
+  if(!Number.isInteger(j.format) || j.format < 1) throw new Error("Şifreli dosyanın biçim bilgisi bozuk.");
+  if(j.format > SIFRE_SURUM) throw new Error("Dosya daha yeni bir sürümle şifrelenmiş; uygulamayı güncelleyin.");
+  if(j.sifre !== SIFRE_AD) throw new Error("Dosyanın şifreleme yöntemi desteklenmiyor.");
+  if(typeof j.paketId !== "string" || !/^[A-Za-z0-9_-]{1,40}$/.test(j.paketId)) throw new Error("Şifreli dosyada paket kimliği yok.");
+  if(typeof j.icerik !== "string" || !/^[a-z-]{1,24}$/.test(j.icerik)) throw new Error("Şifreli dosyanın içerik türü bozuk.");
+  return { icerik: j.icerik, paketId: j.paketId, kdf: kdfOku(j.kdf) };
+}
+function zarfOku(j){
+  const z = sifreBaslikOku(j);
+  z.iv = b64Oku(j.iv, 12); z.veri = b64Oku(j.veri);
+  if(z.veri.length < SIFRE_ETIKET) throw new Error("Şifreli dosya eksik.");
+  return z;
+}
+async function zarfCoz(anahtar, z){ return new TextDecoder().decode(await gcmCoz(anahtar, z.iv, z.veri, zarfEk(z.icerik, z.paketId))); }
+/* ---- kap (bölümlü) ---- */
+/* bolumBayt 0: tek dosya. Bölüm boyutu başlık payı (2 KB) düşülerek parça sayısına çevrilir; en küçük bölüm bir parçadır. */
+function kapPlan(toplamBayt, bolumBayt){
+  const parca = Math.max(1, Math.ceil(toplamBayt / SIFRE_PARCA));
+  const bolumParca = bolumBayt > 0 ? Math.max(1, Math.floor((bolumBayt - 2048) / (SIFRE_PARCA + SIFRE_ETIKET))) : parca;
+  return { parca, bolumParca, bolum: Math.ceil(parca / bolumParca) };
+}
+function kapBaslikYaz(ust, no, toplam, ilk, adet){
+  const j = new TextEncoder().encode(JSON.stringify({ tur: SIFRE_TUR, format: SIFRE_SURUM, icerik: ust.icerik, paketId: ust.paketId, sifre: SIFRE_AD, kdf: kdfYaz(ust.kdf),
+    kimlik: b64Yaz(ust.kimlik), onek: b64Yaz(ust.onek), parca: SIFRE_PARCA, boyut: ust.boyut, ad: ust.ad, bolum: { no, toplam, ilk, adet } }));
+  const u = new Uint8Array(SIFRE_IMZA.length + 4 + j.length);
+  u.set(SIFRE_IMZA, 0); new DataView(u.buffer).setUint32(SIFRE_IMZA.length, j.length, false); u.set(j, SIFRE_IMZA.length + 4);
+  return u;
+}
+function kapParcaAyar(kimlik, onek, sira, son){
+  const iv = new Uint8Array(12), ek = new Uint8Array(21);
+  iv.set(onek, 0); new DataView(iv.buffer).setUint32(8, sira, false);
+  ek.set(kimlik, 0); new DataView(ek.buffer).setUint32(16, sira, false); ek[20] = son ? 1 : 0;
+  return { iv, ek };
+}
+async function kapParcaSifrele(anahtar, ust, sira, son, u8){ const a = kapParcaAyar(ust.kimlik, ust.onek, sira, son); return (await gcmSifrele(anahtar, u8, a.ek, a.iv)).veri; }
+const kapImzali = u8 => u8.length >= SIFRE_IMZA.length + 4 && SIFRE_IMZA.every((b, i) => u8[i] === b);
+/* Bölüm dosyasının başını okur (ilk 64 KB yeter): { ...başlık, ofset }. */
+function kapBaslikOku(u8){
+  if(!kapImzali(u8)) throw new Error("Dosya şifreli bir saha dönüş paketi değil.");
+  const n = new DataView(u8.buffer, u8.byteOffset, u8.byteLength).getUint32(SIFRE_IMZA.length, false), bas = SIFRE_IMZA.length + 4;
+  if(n < 2 || n > 60000 || u8.length < bas + n) throw new Error("Şifreli dosyanın başlığı bozuk.");
+  let j; try{ j = JSON.parse(new TextDecoder().decode(u8.subarray(bas, bas + n))); }catch(e){ throw new Error("Şifreli dosyanın başlığı bozuk."); }
+  const z = sifreBaslikOku(j), b = j.bolum || {};
+  const tam = (v, alt, ust) => Number.isInteger(v) && v >= alt && v <= ust;
+  if(j.parca !== SIFRE_PARCA || !tam(b.no, 1, 9999) || !tam(b.toplam, 1, 9999) || b.no > b.toplam || !tam(b.ilk, 0, 0xFFFFFFF0) || !tam(b.adet, 1, 0xFFFFFFF0) || !tam(j.boyut, 0, Number.MAX_SAFE_INTEGER))
+    throw new Error("Şifreli dosyanın bölüm bilgisi bozuk.");
+  return Object.assign(z, { kimlik: b64Oku(j.kimlik, 16), onek: b64Oku(j.onek, 8), boyut: j.boyut, ad: typeof j.ad === "string" ? j.ad.slice(0, 200) : "", no: b.no, toplam: b.toplam, ilk: b.ilk, adet: b.adet, ofset: bas + n });
+}
+/* Seçilen bölümlerin aynı pakete ait ve eksiksiz olduğunu denetler; sıraya dizilmiş listeyi döndürür. bolumler: [{ baslik, ... }] */
+function kapBolumDenetle(bolumler){
+  if(!bolumler.length) throw new Error("Dosya seçilmedi.");
+  const ilk = bolumler[0].baslik, kimlik = b64Yaz(ilk.kimlik), gorulen = new Map();
+  for(const b of bolumler){
+    if(b64Yaz(b.baslik.kimlik) !== kimlik || b.baslik.toplam !== ilk.toplam || b.baslik.paketId !== ilk.paketId) throw new Error("Seçilen dosyalar aynı dönüş paketinin bölümleri değil; tek bir paketin bölümlerini seçin.");
+    if(!gorulen.has(b.baslik.no)) gorulen.set(b.baslik.no, b);
+  }
+  const eksik = []; for(let i = 1; i <= ilk.toplam; i++) if(!gorulen.has(i)) eksik.push(i);
+  if(eksik.length) throw new Error(`Paket ${ilk.toplam} bölümden oluşuyor; eksik bölüm: ${eksik.join(", ")}. Bütün bölümleri birlikte seçin.`);
+  const sirali = [...gorulen.values()].sort((a, b) => a.baslik.no - b.baslik.no);
+  let bekle = 0; for(const b of sirali){ if(b.baslik.ilk !== bekle) throw new Error("Bölümlerin sırası tutarsız; dosyalar bozuk."); bekle += b.baslik.adet; }
+  return sirali;
+}
+/* Bir bölümün şifreli parçalarını çözer. oku(bas, son) → Promise<Uint8Array> (dosyadan dilim); boyut: dosya boyutu; sonBolum: paketin son bölümü mü.
+   yaz(u8) her çözülen parça için çağrılır. */
+async function kapBolumCoz(anahtar, baslik, oku, boyut, yaz){
+  const sonBolum = baslik.no === baslik.toplam, tam = SIFRE_PARCA + SIFRE_ETIKET;
+  let ofset = baslik.ofset;
+  for(let i = 0; i < baslik.adet; i++){
+    const sonParca = sonBolum && i === baslik.adet - 1, uz = sonParca ? boyut - ofset : tam;
+    if(uz < SIFRE_ETIKET || uz > tam || ofset + uz > boyut) throw new Error("Şifreli dosya eksik ya da kırpılmış.");
+    const a = kapParcaAyar(baslik.kimlik, baslik.onek, baslik.ilk + i, sonParca);
+    await yaz(await gcmCoz(anahtar, a.iv, await oku(ofset, ofset + uz), a.ek));
+    ofset += uz;
+  }
+  if(ofset !== boyut) throw new Error("Şifreli dosyada fazladan veri var; dosya bozuk.");
+}
+/* SIFRE:BITTI */
+/* SAHA:SAF:BITTI */
+</script>
+<script>
+"use strict";
+/* =========================================================
+   Saha Denetimi — telefon arayüzü. Veri yalnız bu cihazda (IndexedDB "sahaDenetimi"): paket (soru paketi), cevap (paket + soru no → saha
+   değerlendirmesi / not / kanıt bekleniyor / bakıldı), foto (fotoğraf + küçük önizleme). Android kabuğunda window.SahaAndroid köprüsü
+   kamera kurtarma, gelen paket, paylaş / kaydet için kullanılır; köprü yoksa tarayıcı yolları (indir, Web Share) kullanılır.
+   ========================================================= */
+const $ = (s, el) => (el || document).querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const metinHTML = s => esc(s);
+const ANDROID = (typeof window.SahaAndroid === "object" && window.SahaAndroid) || null;
+const PWA_UYGUN = !ANDROID && "serviceWorker" in navigator && window.isSecureContext && /^https?:$/.test(location.protocol);
+const PWA = { kayit: null, bekleyen: null, kurIstem: null, yenile: false, kalici: null };
+const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const kurulu = () => !!(window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+/* Tarayıcıdan kalıcı depolama istenir (yer daralınca verinin silinmemesi için); sonuç Ayarlar → Depolama'da gösterilir. */
+async function kaliciIste(){
+  try{ if(!ANDROID && navigator.storage && navigator.storage.persist) PWA.kalici = (await navigator.storage.persisted()) || (await navigator.storage.persist()); }catch(e){}
+  return PWA.kalici;
+}
+const AYAR = { ad: "saha.ad", boyut: "saha.fotoBoyut", tema: "arayuz-tema", hedef: "saha.cekimHedef" };
+const ayarOku = (k, v) => { try{ const x = localStorage.getItem(k); return x == null ? v : x; }catch(e){ return v; } };
+const ayarYaz = (k, v) => { try{ if(v == null || v === "") localStorage.removeItem(k); else localStorage.setItem(k, v); }catch(e){} };
+const tarihGoster = iso => { const d = new Date(iso); return isNaN(d) ? "" : `${iki(d.getDate())}.${iki(d.getMonth() + 1)}.${d.getFullYear()}`; };
+const zamanGoster = iso => { const d = new Date(iso); return isNaN(d) ? "" : `${tarihGoster(iso)} ${iki(d.getHours())}:${iki(d.getMinutes())}`; };
+const gunGoster = g => tarihMi(g) ? `${g.slice(8, 10)}.${g.slice(5, 7)}.${g.slice(0, 4)}` : "";
+const IKON = {
+  geri: '<path d="M15 18l-6-6 6-6"/>', ileri: '<path d="M9 6l6 6-6 6"/>',
+  kamera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  galeri: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',
+  paylas: '<path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/>',
+  indir: '<path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/>',
+  sil: '<path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/>',
+  dosya: '<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/>',
+  tamam: '<path d="M5 12l5 5 9-10"/>', ara: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+  kutu: '<path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/>',
+  klasor: '<path d="M3 7a1 1 0 0 1 1-1h5l2 2h8a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>',
+  liste: '<path d="M10 6h10M10 12h10M10 18h10"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',
+  gonder: '<path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/>',
+  ayar: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+  kapat: '<path d="M6 6l12 12M18 6L6 18"/>',
+  kalkan: '<path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  kilit: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  kilitAcik: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/>',
+  kalem: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',
+  saat: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  bilgi: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+  uyari: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/>',
+  kisi: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>',
+  tema: '<path d="M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z"/>',
+  depo: '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
+  ekran: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  pusula: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+  terazi: '<path d="M12 4v16M7 20h10M5 7h14"/><path d="M5 7l-2.5 6a2.7 2.7 0 0 0 5 0zM19 7l-2.5 6a2.7 2.7 0 0 0 5 0z"/>',
+  goz: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  "d-uyumlu": '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
+  "d-kismen": '<circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 8h7.5M12 12h9M12 16h7.5"/>',
+  "d-uyumsuz": '<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',
+  "d-kapsam_disi": '<circle cx="12" cy="12" r="9"/><path d="M6 18L18 6"/>'
+};
+const ikon = ad => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IKON[ad]}</svg>`;
+
+/* ---- bildirim ve onay ---- */
+let bildirimZaman = 0;
+function bildir(m, tur, sure){
+  const el = $("#bildirim"); el.textContent = m; el.className = "bildirim acik" + (tur === "hata" ? " hata" : "");
+  clearTimeout(bildirimZaman); bildirimZaman = setTimeout(() => { el.className = "bildirim" + (tur === "hata" ? " hata" : ""); }, sure || (tur === "hata" ? 7000 : 3200));
+}
+function onayla(metin, evet, tehlike){
+  const d = $("#onayPencere");
+  $("#onayMetin").textContent = metin; const b = $("#onayEvet"); b.textContent = evet || "Tamam"; b.className = "dugme " + (tehlike ? "tehlike" : "birincil");
+  return new Promise(coz => {
+    const kapan = () => { d.removeEventListener("close", kapan); coz(d.returnValue === "evet"); };
+    d.addEventListener("close", kapan); d.returnValue = "";
+    if(typeof d.showModal === "function") d.showModal(); else coz(window.confirm(metin));
+  });
+}
+const hataMetni = e => e && e.name === "QuotaExceededError" ? "Telefonda yer kalmadı; eski paketleri silin ya da fotoğraf boyutunu küçültün." : ((e && e.message) || String(e));
+
+/* ---- yerel veritabanı ---- */
+/* "sahaDenetimi2": bütün kayıtlar AES-256-GCM ile şifreli durur (anahtar PIN'den türetilir, yalnız bellekte). Açık alanlar yalnız kimlik ve
+   sayaçlardır: paket { paketId, acilis, guncelleme, sonGonderim, soruSayisi, kdf, iv, veri }, cevap { paketId, no, iv, veri },
+   foto { id, paketId, no, iv, veri (üst bilgi), kIv, kucuk (önizleme) }, fotoVeri { id, paketId, iv, veri (fotoğrafın kendisi) }.
+   IndexedDB açılamıyorsa (ör. bazı önizleme görünümleri) aynı depo arayüzünün bellekteki karşılığı kullanılır (BELLEK): veriler yalnız
+   pencere açıkken durur; ana ekranda ve durum etiketinde uyarılır. */
+const DB_AD = "sahaDenetimi2", ESKI_DB_AD = "sahaDenetimi";
+let DBP = null, BELLEK = null;
+function bellekKur(){
+  const D = { paket: new Map(), cevap: new Map(), foto: new Map(), fotoVeri: new Map() }; let sira = 0;
+  const S = v => ({ __bellek: true, result: v });
+  const anahtar = { paket: v => v.paketId, cevap: v => v.paketId + "\u0000" + v.no, foto: v => v.id, fotoVeri: v => v.id };
+  const uyan = (ad, k) => [...D[ad].values()].filter(v => k == null || (k && k.bellekPaket != null ? v.paketId === k.bellekPaket : anahtar[ad](v) === k));
+  const depo = ad => ({
+    get: k => S(D[ad].get(k)), getAll: k => S(uyan(ad, k)), count: () => S(D[ad].size),
+    put: v => { D[ad].set(anahtar[ad](v), v); return S(anahtar[ad](v)); },
+    add: v => { if(ad === "foto" && v.id == null) v.id = ++sira; D[ad].set(anahtar[ad](v), v); return S(anahtar[ad](v)); },
+    delete: k => { if(k && k.bellekPaket != null) uyan(ad, k).forEach(v => D[ad].delete(anahtar[ad](v))); else D[ad].delete(k); return S(undefined); },
+    index: () => ({ getAll: id => S(uyan(ad, { bellekPaket: id })), count: id => S(uyan(ad, { bellekPaket: id }).length) })
+  });
+  return { objectStore: depo };
+}
+function db(){
+  if(!DBP) DBP = new Promise((coz, red) => {
+    const bellek = neden => { console.warn("Yerel veritabanı açılamadı, geçici bellek kullanılıyor:", neden); BELLEK = bellekKur(); coz(null); };
+    if(!window.indexedDB) return bellek("IndexedDB yok");
+    let r;
+    try{ r = indexedDB.open(DB_AD, 1); }catch(e){ return bellek(e && e.message); }
+    r.onupgradeneeded = () => { const d = r.result;
+      d.createObjectStore("paket", { keyPath: "paketId" });
+      d.createObjectStore("cevap", { keyPath: ["paketId", "no"] });
+      d.createObjectStore("foto", { keyPath: "id", autoIncrement: true }).createIndex("paket", "paketId");
+      d.createObjectStore("fotoVeri", { keyPath: "id" }).createIndex("paket", "paketId"); };
+    r.onsuccess = () => coz(r.result);
+    r.onerror = e => { if(e && e.preventDefault) e.preventDefault(); bellek(r.error && r.error.message); };
+    r.onblocked = () => red(new Error("Veritabanı başka bir sekmede açık; o sekmeyi kapatın."));
+  });
+  return DBP;
+}
+async function is(depolar, kip, fn){
+  const d = await db();
+  if(BELLEK){ const s = fn(BELLEK); return s && s.__bellek ? s.result : s; }
+  return new Promise((coz, red) => {
+    let tx, sonuc;
+    try{ tx = d.transaction(depolar, kip); sonuc = fn(tx); }catch(e){ try{ tx && tx.abort(); }catch(_){} red(e); return; }
+    tx.oncomplete = () => coz(sonuc instanceof IDBRequest ? sonuc.result : sonuc);
+    tx.onerror = tx.onabort = () => red(tx.error || new Error("Kayıt yazılamadı."));
+  });
+}
+const cevapAraligi = id => BELLEK ? { bellekPaket: id } : IDBKeyRange.bound([id], [id, []]);
+/* Paket dizinine göre siler (foto, fotoVeri). */
+function paketeGoreSil(tx, depo, id){
+  if(BELLEK){ tx.objectStore(depo).delete({ bellekPaket: id }); return; }
+  const r = tx.objectStore(depo).index("paket").openKeyCursor(IDBKeyRange.only(id));
+  r.onsuccess = () => { const c = r.result; if(c){ tx.objectStore(depo).delete(c.primaryKey); c.continue(); } };
+}
+/* 1.1 ve öncesinin şifresiz veritabanı ("sahaDenetimi"): içinde paket varsa ana ekranda silme uyarısı gösterilir. */
+let ESKI_VERI = null;   // null: bakılmadı; sayı: şifresiz paket sayısı
+function eskiVeriBak(){
+  return new Promise(coz => {
+    const bitti = n => { ESKI_VERI = n; coz(n); };
+    try{
+      if(!window.indexedDB || BELLEK) return bitti(0);
+      const r = indexedDB.open(ESKI_DB_AD);
+      r.onerror = e => { if(e && e.preventDefault) e.preventDefault(); bitti(0); };
+      r.onsuccess = () => { const d = r.result;
+        if(!d.objectStoreNames.contains("paket")){ d.close(); try{ indexedDB.deleteDatabase(ESKI_DB_AD); }catch(e){} return bitti(0); }
+        const g = d.transaction("paket").objectStore("paket").count();
+        g.onsuccess = () => { d.close(); if(!g.result){ try{ indexedDB.deleteDatabase(ESKI_DB_AD); }catch(e){} } bitti(g.result || 0); };
+        g.onerror = () => { d.close(); bitti(0); }; };
+    }catch(e){ bitti(0); }
+  });
+}
+function eskiVeriSil(){ return new Promise(coz => { try{ const r = indexedDB.deleteDatabase(ESKI_DB_AD); r.onsuccess = r.onerror = r.onblocked = () => { ESKI_VERI = 0; coz(); }; }catch(e){ ESKI_VERI = 0; coz(); } }); }
+
+/* ---- kilit ve kayıt şifreleme ---- */
+let KILIT = null;         // { id, anahtar (CryptoKey, dışa aktarılamaz), kdf } — yalnız bellekte; kilitlenince silinir
+let KILIT_SURE = 10 * 60 * 1000, SON_ETKILESIM = Date.now();
+const kayitEk = (tur, id) => "saha|" + tur + "|" + id;
+async function nesneSifrele(tur, obj){
+  const r = await gcmSifrele(KILIT.anahtar, new TextEncoder().encode(JSON.stringify(obj)), kayitEk(tur, KILIT.id));
+  return { iv: r.iv, veri: r.veri };
+}
+async function nesneCoz(tur, k, kilit){
+  const K = kilit || KILIT;
+  return JSON.parse(new TextDecoder().decode(await gcmCoz(K.anahtar, k.iv, k.veri, kayitEk(tur, K.id))));
+}
+async function baytSifrele(tur, u8){ const r = await gcmSifrele(KILIT.anahtar, u8, kayitEk(tur, KILIT.id)); return { iv: r.iv, veri: r.veri }; }
+const baytCoz = (tur, iv, veri) => gcmCoz(KILIT.anahtar, iv, veri, kayitEk(tur, KILIT.id));
+const cevapKaydi = async c => Object.assign({ paketId: c.paketId, no: c.no }, await nesneSifrele("cevap", c));
+/* Yanlış PIN sayacı (paket başına): 5 yanlıştan sonra her deneme için artan bekleme. Dosyanın kopyasına yapılacak denemeleri engellemez. */
+const AYAR_PIN = "saha.pinYanlis";
+function pinSayac(id, degisim){
+  let j = {}; try{ j = JSON.parse(ayarOku(AYAR_PIN, "{}")) || {}; }catch(e){}
+  if(degisim === 0) delete j[id]; else if(degisim){ j[id] = { n: ((j[id] && j[id].n) || 0) + 1, z: Date.now() }; }
+  if(degisim !== undefined) ayarYaz(AYAR_PIN, Object.keys(j).length ? JSON.stringify(j) : "");
+  const k = j[id]; if(!k || k.n < 5) return 0;
+  return Math.max(0, Math.ceil((k.z + Math.min(300, 30 * (k.n - 4)) * 1000 - Date.now()) / 1000));
+}
+function kilitle(sessiz){
+  if(!KILIT) return;
+  const yaz = bekleyenleriYaz();
+  return Promise.resolve(yaz).then(() => {
+    kameraKapat(true); KILIT = null; AK = null; HAZIR = null; urlleriBirak(); gorucuKapat();
+    if(!sessiz) bildir("Paket kilitlendi.");
+    return ciz();   // paket ekranındaysa PIN ekranı çizilir; PIN girilince kaldığı yere döner
+  });
+}
+const etkilesim = () => { SON_ETKILESIM = Date.now(); };
+["pointerdown", "keydown", "input", "change"].forEach(o => document.addEventListener(o, etkilesim, { passive: true, capture: true }));
+function kilitDenetle(){ if(KILIT && !FOTO_SURUYOR && Date.now() - SON_ETKILESIM >= KILIT_SURE) kilitle(); }
+setInterval(kilitDenetle, 15000);
+document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible") kilitDenetle(); });
+
+/* ---- açık paket ---- */
+let AK = null;            // { id, kayit (şifreli kayıt), P, C: no → cevap, F: no → [foto üst bilgisi + önizleme], adlar: Set }
+const KUCUK_URL = new Map();
+function urlleriBirak(){ KUCUK_URL.forEach(u => URL.revokeObjectURL(u)); KUCUK_URL.clear(); }
+async function paketYukle(id, yeniden){
+  if(AK && AK.id === id && !yeniden) return AK;
+  if(!KILIT || KILIT.id !== id) return null;
+  const [kayit, cevaplar, fotolar] = await Promise.all([
+    is("paket", "readonly", tx => tx.objectStore("paket").get(id)),
+    is("cevap", "readonly", tx => tx.objectStore("cevap").getAll(cevapAraligi(id))),
+    is("foto", "readonly", tx => tx.objectStore("foto").index("paket").getAll(id))]);
+  if(!kayit) return null;
+  urlleriBirak();
+  const ic = await nesneCoz("paket", kayit), C = {}, F = {}, adlar = new Set();
+  for(const k of cevaplar){ const c = await nesneCoz("cevap", k); C[c.no] = c; }
+  fotolar.sort((a, b) => a.id - b.id);
+  for(const k of fotolar){
+    const f = Object.assign(await nesneCoz("foto", k), { id: k.id, paketId: id, no: k.no, kucuk: null });
+    if(k.kucuk) try{ f.kucuk = new Blob([await baytCoz("foto-kucuk", k.kIv, k.kucuk)], { type: "image/jpeg" }); }catch(e){}
+    (F[f.no] = F[f.no] || []).push(f); adlar.add(f.ad.toLowerCase());
+  }
+  AK = { id, kayit, P: ic.paket, C, F, adlar };
+  return AK;
+}
+/* Fotoğrafın kendisi (şifresi çözülmüş baytlar): yalnız gösterirken ve dönüş paketi hazırlanırken okunur. */
+async function fotoVeriOku(f){
+  const k = await is("fotoVeri", "readonly", tx => tx.objectStore("fotoVeri").get(f.id));
+  if(!k) throw new Error("Fotoğraf verisi bulunamadı: " + f.ad);
+  return baytCoz("foto-veri", k.iv, k.veri);
+}
+const soruBul = no => AK.P.sorular.find(q => q.no === no);
+const fotoSayilari = () => { const o = {}; Object.keys(AK.F).forEach(k => { o[k] = AK.F[k].length; }); return o; };
+
+/* ---- cevap kaydı (not alanları gecikmeli yazılır; kayıt şifrelenip yazılır) ---- */
+const BEKLEYEN = new Map();
+function cevapGuncelle(no, degisim){
+  const c = Object.assign({ paketId: AK.id, no, s: null, n: "", kb: null, bakildi: false }, AK.C[no], degisim, { guncelleme: new Date().toISOString() });
+  if(degisim.bakildi === undefined && cevapDolu(Object.assign({}, c, { bakildi: false }), 0)) c.bakildi = true;
+  AK.C[no] = c;
+  return c;
+}
+async function cevaplariYaz(L){
+  if(!L.length || !KILIT) return;
+  try{ const K = []; for(const c of L) K.push(await cevapKaydi(c));
+    await is("cevap", "readwrite", tx => { const s = tx.objectStore("cevap"); K.forEach(k => s.put(k)); }); }
+  catch(e){ bildir("Kaydedilemedi: " + hataMetni(e), "hata"); }
+}
+async function cevapYaz(no, degisim){
+  const c = cevapGuncelle(no, degisim);
+  const b = BEKLEYEN.get(no); if(b){ clearTimeout(b.zaman); BEKLEYEN.delete(no); }
+  await cevaplariYaz([c]);
+  return c;
+}
+function cevapGecikmeli(no, degisim){
+  const c = cevapGuncelle(no, degisim), b = BEKLEYEN.get(no);
+  if(b) clearTimeout(b.zaman);
+  BEKLEYEN.set(no, { id: AK.id, zaman: setTimeout(() => { BEKLEYEN.delete(no); if(AK && AK.id === c.paketId) cevaplariYaz([AK.C[no] || c]); }, 500) });
+  return c;
+}
+async function bekleyenleriYaz(){
+  if(!BEKLEYEN.size || !AK) return;
+  const L = [];
+  BEKLEYEN.forEach((b, no) => { clearTimeout(b.zaman); if(b.id === AK.id && AK.C[no]) L.push(AK.C[no]); });
+  BEKLEYEN.clear();
+  await cevaplariYaz(L);
+}
+document.addEventListener("visibilitychange", () => { if(document.visibilityState === "hidden") bekleyenleriYaz(); });
+window.addEventListener("pagehide", () => { bekleyenleriYaz(); });
+
+/* ---- fotoğraf işleme ---- */
+async function bayt(b){
+  if(typeof b.arrayBuffer === "function") return new Uint8Array(await b.arrayBuffer());
+  return new Promise((coz, red) => { const r = new FileReader(); r.onload = () => coz(new Uint8Array(r.result)); r.onerror = () => red(r.error); r.readAsArrayBuffer(b); });
+}
+async function sha256Hex(u8){
+  try{ if(!window.crypto || !crypto.subtle) return ""; return [...new Uint8Array(await crypto.subtle.digest("SHA-256", u8))].map(x => x.toString(16).padStart(2, "0")).join(""); }
+  catch(e){ return ""; }
+}
+async function resimAc(blob){
+  if(typeof window.createImageBitmap === "function"){
+    try{ return await createImageBitmap(blob, { imageOrientation: "from-image" }); }catch(e){}
+    try{ return await createImageBitmap(blob); }catch(e){}
+  }
+  return new Promise((coz, red) => {
+    const u = URL.createObjectURL(blob), im = new Image();
+    im.onload = () => { URL.revokeObjectURL(u); coz(im); };
+    im.onerror = () => { URL.revokeObjectURL(u); red(new Error("Resim açılamadı.")); };
+    im.src = u;
+  });
+}
+function tuval(kaynak, en){
+  const w = kaynak.naturalWidth || kaynak.width, h = kaynak.naturalHeight || kaynak.height, o = en && Math.max(w, h) > en ? en / Math.max(w, h) : 1;
+  const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w * o)); c.height = Math.max(1, Math.round(h * o));
+  c.getContext("2d").drawImage(kaynak, 0, 0, c.width, c.height);
+  return c;
+}
+const tuvalBlob = (c, kalite) => new Promise((coz, red) => c.toBlob(b => b ? coz(b) : red(new Error("Resim kodlanamadı.")), "image/jpeg", kalite));
+const UZANTI = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic", "image/heif": "heif", "image/gif": "gif" };
+function uzantiBul(d){
+  const m = /\.([A-Za-z0-9]{1,5})$/.exec(d.name || ""); if(m) return m[1].toLowerCase() === "jpeg" ? "jpg" : m[1].toLowerCase();
+  return UZANTI[(d.type || "").toLowerCase()] || "jpg";
+}
+/* enBoy 0 = özgün dosya (JPEG/PNG/WebP olduğu gibi); değilse uzun kenar enBoy pikseli geçmeyecek biçimde JPEG (konum / EXIF bilgisi düşer). */
+async function fotoIsle(dosya, enBoy){
+  const tur = (dosya.type || "").toLowerCase();
+  let kaynak = null;
+  try{ kaynak = await resimAc(dosya); }catch(e){}
+  if(!kaynak) return { blob: dosya, tur: tur || "application/octet-stream", uzanti: uzantiBul(dosya), kucuk: null };
+  try{
+    const ozgun = enBoy === 0 && /^image\/(jpeg|png|webp)$/.test(tur);
+    const blob = ozgun ? dosya : await tuvalBlob(tuval(kaynak, enBoy), 0.85);
+    let kucuk = null; try{ kucuk = await tuvalBlob(tuval(kaynak, 320), 0.7); }catch(e){}
+    return { blob, tur: ozgun ? tur : "image/jpeg", uzanti: ozgun ? uzantiBul(dosya) : "jpg", kucuk };
+  }finally{ if(kaynak && typeof kaynak.close === "function") kaynak.close(); }
+}
+let FOTO_SURUYOR = false;
+async function fotoEkle(no, dosyalar){
+  const q = soruBul(no); if(!q || !dosyalar.length || !KILIT) return 0;
+  const enBoy = parseInt(ayarOku(AYAR.boyut, "2560"), 10) || 0;
+  let n = 0;
+  FOTO_SURUYOR = true;
+  try{
+    for(const dosya of dosyalar){
+      if(dosyalar.length > 1) bildir(`Fotoğraf kaydediliyor… ${n + 1} / ${dosyalar.length}`);
+      const r = await fotoIsle(dosya, enBoy), eklenme = new Date();
+      const u8 = await bayt(r.blob), ad = fotoAdi(q.noKodu || q.no, eklenme, AK.adlar, r.uzanti);
+      const ust = { ad, tur: r.tur, boyut: u8.length, eklenme: eklenme.toISOString(), crc: crc32(u8), sha256: await sha256Hex(u8) };
+      const u = await nesneSifrele("foto", ust), kayit = { paketId: AK.id, no, iv: u.iv, veri: u.veri, kIv: null, kucuk: null };
+      if(r.kucuk){ const k = await baytSifrele("foto-kucuk", await bayt(r.kucuk)); kayit.kIv = k.iv; kayit.kucuk = k.veri; }
+      const v = await baytSifrele("foto-veri", u8);
+      const id = await is(["foto", "fotoVeri"], "readwrite", tx => {
+        const ek = tx.objectStore("foto").add(kayit), yaz = () => tx.objectStore("fotoVeri").put({ id: ek.result, paketId: AK.id, iv: v.iv, veri: v.veri });
+        if(ek.__bellek) yaz(); else ek.onsuccess = yaz;
+        return ek; });
+      AK.adlar.add(ad.toLowerCase()); (AK.F[no] = AK.F[no] || []).push(Object.assign(ust, { id, paketId: AK.id, no, kucuk: r.kucuk || null })); n++;
+    }
+  }catch(e){ console.error(e); bildir("Fotoğraf kaydedilemedi: " + hataMetni(e), "hata"); }
+  finally{ FOTO_SURUYOR = false; }
+  if(n){ await cevapYaz(no, { bakildi: true }); bildir(n === 1 ? "Fotoğraf eklendi." : `${n} fotoğraf eklendi.`); }
+  return n;
+}
+function kucukUrl(f){
+  if(!KUCUK_URL.has(f.id)) KUCUK_URL.set(f.id, URL.createObjectURL(f.kucuk));
+  return KUCUK_URL.get(f.id);
+}
+const resimMi = f => !!f.kucuk;
+const buyukResimMi = f => !!f.kucuk || /^image\/(jpeg|png|webp|gif)$/.test(f.tur || "");
+
+/* ---- yönlendirme ---- */
+const yol = {
+  ana: () => "#/", ayarlar: () => "#/ayarlar", ac: () => "#/ac", liste: id => `#/p/${encodeURIComponent(id)}`,
+  soru: (id, no) => `#/p/${encodeURIComponent(id)}/s/${encodeURIComponent(no)}`, gonder: id => `#/p/${encodeURIComponent(id)}/gonder`
+};
+function rota(){
+  const p = location.hash.replace(/^#/, "").split("/").filter(Boolean).map(x => { try{ return decodeURIComponent(x); }catch(e){ return x; } });
+  if(p[0] === "ayarlar") return { ad: "ayarlar" };
+  if(p[0] === "ac") return { ad: "ac" };
+  if(p[0] === "p" && p[1]){
+    if(p[2] === "s" && p[3] != null) return { ad: "soru", id: p[1], no: p[3] };
+    if(p[2] === "gonder") return { ad: "gonder", id: p[1] };
+    return { ad: "liste", id: p[1] };
+  }
+  return { ad: "ana" };
+}
+const ustYol = r => r.ad === "soru" || r.ad === "gonder" ? yol.liste(r.id) : r.ad === "ana" ? null : yol.ana();
+function git(h){ if(location.hash === h) ciz(); else location.hash = h; }
+let EKRAN = { ad: "ana" }, CIZIM = 0;
+async function ciz(){
+  const sira = ++CIZIM;
+  await bekleyenleriYaz();
+  try{ await db(); }catch(e){}      // depo kipi (kalıcı / geçici bellek) durum etiketinden önce belli olsun; hata ekran çiziminde gösterilir
+  const r = rota();
+  try{
+    if(!sifreVar()){ EKRAN = { ad: "engel" }; $("#btnGeri").classList.add("bos"); $("#ustMarka").hidden = false; durumYaz(); $("#altCubuk").innerHTML = ""; ekranSifreYok(); return; }
+    if(r.ad === "ac" && !ZARF_BEKLEYEN){ git(yol.ana()); return; }
+    if(r.id && (!KILIT || KILIT.id !== r.id)){
+      const k = await is("paket", "readonly", tx => tx.objectStore("paket").get(r.id)); if(sira !== CIZIM) return;
+      if(!k){ bildir("Paket bulunamadı (silinmiş olabilir).", "hata"); git(yol.ana()); return; }
+      EKRAN = { ad: "kilit", id: r.id };
+      $("#btnGeri").classList.remove("bos"); $("#ustMarka").hidden = true; durumYaz(); gezinmeCiz({ ad: "kilit" });
+      ekranKilit(k); window.scrollTo(0, 0); return;
+    }
+    let A = null;
+    if(r.id){ A = await paketYukle(r.id); if(sira !== CIZIM) return; if(!A){ bildir("Paket bulunamadı (silinmiş olabilir).", "hata"); git(yol.ana()); return; } }
+    EKRAN = r;
+    $("#btnGeri").classList.toggle("bos", r.ad === "ana");
+    $("#ustMarka").hidden = r.ad !== "ana";
+    durumYaz();
+    gezinmeCiz(r);
+    if(r.ad === "ana") await ekranAna(sira);
+    else if(r.ad === "ac") ekranPaketAc();
+    else if(r.ad === "ayarlar") ekranAyarlar();
+    else if(r.ad === "liste") ekranListe();
+    else if(r.ad === "soru") ekranSoru(r.no);
+    else ekranGonder();
+    if(r.ad !== "soru" || !SORU_KAYDIR) window.scrollTo(0, r.ad === "liste" && LISTE_KAYDIR[r.id] ? LISTE_KAYDIR[r.id] : 0);
+  }catch(e){ console.error(e); $("#ana").innerHTML = `<section class="kart uyari-kart"><h2>${ikon("uyari")} Bir sorun oluştu</h2><p>${esc(hataMetni(e))}</p></section>`; }
+}
+function ust(baslik, alt){ $("#ustBaslik").innerHTML = `<b>${esc(baslik)}</b>${alt ? `<span>${esc(alt)}</span>` : ""}`; document.title = baslik === "Saha Denetimi" ? baslik : baslik + " — Saha Denetimi"; }
+/* Üst çubuktaki durum etiketi: paket açıkken bakılan / toplam, soru ekranında sıra, yoksa "Çevrimdışı". */
+function durumYaz(html, sinif, ipucu){
+  const el = $("#ustDurum");
+  el.className = "ust-durum" + (sinif ? " " + sinif : "");
+  if(!html && KILIT && !BELLEK){ el.className = "ust-durum suruyor"; el.innerHTML = `${ikon("kilitAcik")}Açık`; el.dataset.ipucu = "Bir paketin kilidi açık. 10 dakika işlem yapılmazsa kendiliğinden kilitlenir."; return; }
+  if(!html && BELLEK){ el.className = "ust-durum gecici"; el.innerHTML = `${ikon("uyari")}Geçici`; el.dataset.ipucu = "Kayıt kalıcı değil: veriler pencere kapanınca silinir."; return; }
+  el.innerHTML = html || `${ikon("kilit")}Çevrimdışı`;
+  el.dataset.ipucu = html ? (ipucu || "") : "Uygulama internete bağlanmaz; veriler yalnız bu cihazda durur.";
+}
+function durumPaket(oz){
+  durumYaz(`<i class="nokta"></i>${oz.bakildi} / ${oz.toplam}`, oz.toplam && oz.bakildi >= oz.toplam ? "tam" : oz.bakildi ? "suruyor" : "", "Bakılan soru / toplam soru");
+}
+/* Alt gezinme: Paketler · Sorular · Gönder · Ayarlar. Sorular ve Gönder son açılan pakete gider; paket yokken soluk durur.
+   Soru ekranında yerini eylem çubuğu alır (ekranSoru doldurur). */
+function gezinmeCiz(r){
+  const cubuk = $("#altCubuk");
+  cubuk.className = "alt-cubuk"; cubuk.setAttribute("aria-label", "Gezinme");
+  if(r.ad === "soru"){ cubuk.innerHTML = ""; return; }
+  const id = r.id || (KILIT && KILIT.id) || null;
+  const sekme = (ad, ikn, h, secili) => h
+    ? `<a class="sekme" href="${h}"${secili ? ' aria-current="page"' : ""}><span class="sekme-ikon">${ikon(ikn)}</span><span>${ad}</span></a>`
+    : `<span class="sekme" aria-disabled="true" data-ipucu="Önce bir paket açın"><span class="sekme-ikon">${ikon(ikn)}</span><span>${ad}</span></span>`;
+  cubuk.innerHTML = sekme("Paketler", "klasor", yol.ana(), r.ad === "ana") + sekme("Sorular", "liste", id && yol.liste(id), r.ad === "liste")
+    + sekme("Gönder", "gonder", id && yol.gonder(id), r.ad === "gonder") + sekme("Ayarlar", "ayar", yol.ayarlar(), r.ad === "ayarlar");
+}
+const LISTE_KAYDIR = {};
+let SORU_KAYDIR = false;
+window.addEventListener("scroll", () => { if(EKRAN.ad === "liste") LISTE_KAYDIR[EKRAN.id] = window.scrollY; }, { passive: true });
+
+/* ---- PIN ekranları ---- */
+let PIN_ISLEM = null, PIN_MESGUL = false, ZARF_BEKLEYEN = null;   // ZARF_BEKLEYEN: { z, dosyaAdi } — seçilen, henüz çözülmemiş paket
+function pinKart(o){
+  PIN_ISLEM = o;
+  return `<section class="kart kilit-kart"><div class="bos-ikon">${ikon("kilit")}</div><h1 class="kilit-baslik">${esc(o.baslik)}</h1><p class="soluk">${esc(o.metin)}</p>
+    <input type="password" id="pinGirdi" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="6 haneli PIN" placeholder="••••••">
+    <p class="pin-hata" id="pinHata" role="alert" hidden></p>
+    <button type="button" class="dugme birincil genis" data-is="pin-tamam">${ikon("kilitAcik")} ${esc(o.dugme)}</button>
+    <p class="ipucu-metin">PIN masaüstünde paket hazırlanırken belirlenir; unutulursa masaüstünde Dosya ve Kayıt → Saha uygulaması bölümündeki paket listesinde görülür.</p></section>`;
+}
+async function pinDene(){
+  const g = $("#pinGirdi"), h = $("#pinHata"), o = PIN_ISLEM; if(!g || !o || PIN_MESGUL) return;
+  const pin = g.value.trim(), hata = m => { h.textContent = m; h.hidden = false; };
+  if(!pinGecerli(pin)){ hata("PIN 6 haneli bir sayıdır."); return; }
+  const bekle = pinSayac(o.id); if(bekle){ hata(`Çok sayıda yanlış deneme. ${bekle} saniye sonra yeniden deneyin.`); return; }
+  PIN_MESGUL = true; h.hidden = true; const b = $('[data-is="pin-tamam"]'); if(b) b.disabled = true;
+  try{ await o.islem(pin); pinSayac(o.id, 0); }
+  catch(e){
+    const yanlis = !!e && e.message === SIFRE_HATA; if(yanlis) pinSayac(o.id, 1);
+    if($("#pinGirdi") === g){ const kalan = pinSayac(o.id); g.value = ""; hata(yanlis ? "PIN yanlış." + (kalan ? ` ${kalan} saniye sonra yeniden deneyin.` : "") : hataMetni(e)); g.focus(); }
+  }
+  finally{ PIN_MESGUL = false; const b2 = $('[data-is="pin-tamam"]'); if(b2) b2.disabled = false; }
+}
+function ekranKilit(k){
+  ust("Kilitli paket", "Açıldı " + zamanGoster(k.acilis));
+  $("#ana").innerHTML = pinKart({ id: k.paketId, baslik: "Paket kilitli", dugme: "Kilidi Aç",
+    metin: "Sorular, notlar ve fotoğraflar bu telefonda AES-256 ile şifreli durur. Devam etmek için paketin 6 haneli PIN'ini girin.",
+    islem: async pin => {
+      const kdf = kdfOku(k.kdf), K = { id: k.paketId, anahtar: await anahtarTuret(pin, kdf), kdf };
+      await nesneCoz("paket", k, K);
+      if(KILIT && KILIT.id !== K.id) await bekleyenleriYaz();
+      KILIT = K; AK = null; HAZIR = null; urlleriBirak(); etkilesim();
+      await ciz();
+      if(ANDROID) window.sahaCekimGeldi();
+    } });
+}
+function ekranPaketAc(){
+  const B = ZARF_BEKLEYEN, z = B.z;
+  ust("Paketi aç", B.dosyaAdi || "Saha paketi");
+  $("#ana").innerHTML = pinKart({ id: z.paketId, baslik: "Şifreli saha paketi", dugme: "Paketi Aç",
+    metin: "Paket AES-256 ile şifreli. Masaüstünde bu paket için belirlenen 6 haneli PIN'i girin.",
+    islem: async pin => {
+      const anahtar = await anahtarTuret(pin, z.kdf), P = paketDogrula(await zarfCoz(anahtar, z));
+      if(P.paketId !== z.paketId) throw new Error("Paket kimliği zarfla uyuşmuyor; dosya bozuk.");
+      const eski = await is("paket", "readonly", tx => tx.objectStore("paket").get(P.paketId));
+      if(eski && (!eski.kdf || eski.kdf.tuz !== b64Yaz(z.kdf.tuz))) throw new Error("Telefonda aynı kimlikle başka bir paket var; önce onu silin.");
+      await bekleyenleriYaz();
+      KILIT = { id: P.paketId, anahtar, kdf: z.kdf }; AK = null; HAZIR = null; urlleriBirak(); etkilesim();
+      const simdi = new Date().toISOString();
+      const kayit = Object.assign({ paketId: P.paketId, acilis: (eski && eski.acilis) || simdi, guncelleme: simdi, sonGonderim: (eski && eski.sonGonderim) || null,
+        soruSayisi: P.sorular.length, kdf: kdfYaz(z.kdf) }, await nesneSifrele("paket", { paket: P, dosyaAdi: String(B.dosyaAdi || "").slice(0, 120) }));
+      await is("paket", "readwrite", tx => tx.objectStore("paket").put(kayit));
+      ZARF_BEKLEYEN = null; LS.ara = ""; LS.suzgec = "hepsi"; kaliciIste();
+      bildir(eski ? "Paket yeniden açıldı; sahadaki kayıtlarınız korundu." : `Paket açıldı: ${P.sorular.length} soru.`);
+      git(yol.liste(P.paketId));
+    } });
+}
+function ekranSifreYok(){
+  ust("Saha Denetimi", "Şifreleme kullanılamıyor");
+  $("#ana").innerHTML = `<section class="kart uyari-kart" id="sifreYok"><h2>${ikon("uyari")} Bu görünümde çalışmaz</h2><p class="metin-iki-yana">Saha Denetimi soruları, notları ve fotoğrafları AES-256 ile şifreleyerek saklar. Bu görünüm (ör. iPhone'da Dosyalar, WhatsApp ya da e-posta önizlemesi) tarayıcının şifreleme işlevlerine izin vermiyor; şifresiz çalışmak yasak olduğu için uygulama burada paket açmaz. Android uygulamasını kullanın ya da dosyayı Safari / Chrome'da bir web adresinden (HTTPS) açın.</p></section>`;
+}
+
+/* ---- ana ekran ---- */
+async function ekranAna(sira){
+  ust("Saha Denetimi", "Soru oku · fotoğraf çek · masaüstüne gönder");
+  const paketler = await is("paket", "readonly", tx => tx.objectStore("paket").getAll());
+  const ozet = await Promise.all(paketler.map(async k => ({ k, foto: await is("foto", "readonly", tx => tx.objectStore("foto").index("paket").count(k.paketId)) })));
+  if(KILIT && !AK && paketler.some(k => k.paketId === KILIT.id)) try{ await paketYukle(KILIT.id); }catch(e){}
+  if(ESKI_VERI === null) await eskiVeriBak();
+  if(sira !== CIZIM) return;
+  ozet.sort((a, b) => String(b.k.acilis).localeCompare(String(a.k.acilis)));
+  const kart = o => { const id = o.k.paketId, acik = !!(AK && AK.id === id), P = acik ? AK.P : null;
+    const bakildi = acik ? P.sorular.filter(q => cevapDolu(AK.C[q.no], 0)).length : 0, n = acik ? P.sorular.length : (o.k.soruSayisi || 0);
+    return `<article class="paket-kart${acik ? "" : " kilitli"}"><a class="paket-ac" href="${yol.liste(id)}">
+      <span class="pk-ust"><span class="pk-ikon">${ikon(acik ? "liste" : "kilit")}</span><span class="pk-ad"><b>${acik ? esc(P.denetim.ad || "Denetim") : "Kilitli paket"}</b>
+      <span>${acik ? esc([P.denetim.kurulus, P.listeAdi || P.kontrolListesi].filter(Boolean).join(" · ") || "—") : "Açmak için dokunun ve PIN girin"}</span></span></span>
+      ${acik ? `<progress max="${n}" value="${bakildi}" aria-label="Bakılan soru oranı"></progress>` : ""}
+      <span class="pk-olcu"><i>${ikon("liste")}${n} soru</i>${acik ? ` <i>${ikon("tamam")}${bakildi} bakıldı</i>` : ""} <i>${ikon("kamera")}${o.foto} fotoğraf</i></span>
+      <span>Açıldı ${esc(zamanGoster(o.k.acilis))}${o.k.sonGonderim ? ` · son gönderim ${esc(zamanGoster(o.k.sonGonderim))}` : ""}</span></a>
+      <span class="pk-dugmeler">${acik ? `<button type="button" class="ust-dugme" data-is="kilitle" aria-label="Paketi kilitle" data-ipucu="Paketi kilitle">${ikon("kilit")}</button>` : ""}<button type="button" class="ust-dugme" data-is="paket-sil" data-id="${esc(id)}" aria-label="Paketi sil" data-ipucu="Paketi ve fotoğraflarını sil">${ikon("sil")}</button></span></article>`; };
+  $("#ana").innerHTML = `
+    ${ESKI_VERI ? `<section class="kart uyari-kart" id="eskiVeri"><h2>${ikon("uyari")} Şifresiz eski veri</h2><p class="metin-iki-yana">Bu telefonda uygulamanın önceki sürümünden kalan ${ESKI_VERI} şifresiz paket (notları ve fotoğraflarıyla) duruyor. Yeni sürüm yalnız şifreli çalışır; eski paketler açılamaz. Gerekli olanları önceki sürümle gönderdiyseniz silin.</p><button type="button" class="dugme tehlike genis" data-is="eski-sil">${ikon("sil")} Şifresiz Eski Verileri Sil</button></section>` : ""}
+    ${BELLEK ? `<section class="kart uyari-kart" id="bellekUyari"><h2>${ikon("uyari")} Kayıt kalıcı değil</h2><p class="metin-iki-yana">Bu görünüm yerel veritabanına izin vermiyor. Açtığınız paket, notlar ve fotoğraflar yalnız bu pencere açıkken (şifreli olarak bellekte) durur; pencere kapanınca silinir. Pencereyi kapatmadan önce <b>Gönder</b> ile dönüş paketini alın. Kalıcı kullanım için dosyayı Safari ya da Chrome'da bir web adresinden açın veya Android uygulamasını kullanın.</p></section>` : ""}
+    ${PWA_UYGUN && !kurulu() ? `<section class="kart bilgi-kart" id="pwaKart"><h2>${ikon("indir")} Ana ekrana ekleyin</h2><p class="metin-iki-yana">${IOS
+        ? "Safari'de alttaki Paylaş düğmesine, ardından “Ana Ekrana Ekle”ye dokunun. Uygulama ana ekrandaki simgeden tam ekran ve çevrimdışı açılır."
+        : (PWA.kurIstem ? "Uygulamayı telefona yükleyin; ana ekrandaki simgeden tam ekran ve çevrimdışı açılır." : "Tarayıcı menüsünden “Ana ekrana ekle” ya da “Uygulamayı yükle”yi seçin; uygulama simgesinden tam ekran ve çevrimdışı açılır.")}
+        Veriler simgeden açılan uygulamaya bağlıdır: tarayıcı sekmesinde açtığınız paketler orada görünmez; paketi kurulumdan sonra açın.</p>
+      ${PWA.kurIstem ? `<button type="button" class="dugme birincil genis" data-is="pwa-yukle">${ikon("indir")} Uygulamayı Yükle</button>` : ""}</section>` : ""}
+    ${ANDROID || BELLEK || kurulu() ? "" : `<section class="kart uyari-kart"><h2>${ikon("uyari")} Tarayıcıda çalışıyor</h2><p class="metin-iki-yana">Fotoğraflar ve notlar bu tarayıcının yerel alanında şifreli durur; tarayıcı verisi silinirse onlar da silinir. ${KAMERA_ICI ? "Fotoğraf uygulamanın içinde çekilir, galeriye yazılmaz; ancak tarayıcıda ekran görüntüsü ve ekran kaydı engellenemez." : "Tarayıcıda kamerayla çekilen fotoğrafın bir kopyasını telefon galeriye de kaydedebilir (bunu uygulama engelleyemez)."} Mümkünse Android uygulamasını (Saha_Denetim.apk) kullanın.</p></section>`}
+    <section class="kart"><h2>${ikon("kutu")} Soru paketleri <span class="say">${ozet.length}</span></h2>
+      ${ozet.length ? ozet.map(kart).join("") : `<div class="bos-ikon">${ikon("klasor")}</div><p class="bos">Henüz paket yok. Masaüstünden aldığınız saha paketini açın.</p>`}
+      <button type="button" class="dugme birincil genis" data-is="paket-ac">${ikon("dosya")} Paket Aç (.json)</button></section>
+    <section class="kart"><h2>${ikon("pusula")} Nasıl çalışır?</h2><ol class="adimlar">
+      <li>Masaüstünde denetimi açın; <b>Dosya ve Kayıt → Saha uygulaması</b> bölümünde ana kontrolleri seçin, 6 haneli <b>PIN</b>'i belirleyip <b>Saha Paketini İndir</b>'e basın.</li>
+      <li>Şifreli dosyayı telefona aktarın (USB kablo, Quick Share, kurumsal e-posta ya da mesajlaşma uygulaması) ve burada <b>Paket Aç</b> ile açıp PIN'i girin. PIN'i dosyayla aynı kanaldan göndermeyin.</li>
+      <li>Sahada soruyu okuyun; fotoğraf çekin, not ve değerlendirme girin. Her şey anında telefona şifreli kaydedilir.</li>
+      <li><b>Gönder</b> ile şifreli dönüş paketini hazırlayıp (istenirse bölümlere ayırarak) bilgisayara aktarın; masaüstünde aynı bölümden <b>Saha Paketini Seç</b> ile birleştirin.</li></ol></section>
+    <section class="kart"><h2>${ikon("kalkan")} Gizlilik ve güvenlik</h2><p class="metin-iki-yana">Uygulama internete bağlanmaz. Sorular, notlar ve fotoğraflar telefonda AES-256-GCM ile şifreli durur; anahtar PIN'den türetilir ve yalnız bellekte tutulur. 10 dakika işlem yapılmazsa paket kilitlenir. Fotoğraflar telefon galerisine yazılmaz. Gelen ve giden paketler de aynı PIN ile şifrelidir. Paketler kuruluşa ait bilgi içerir: kurumunuzun izin verdiği kanalla taşıyın, genele açık yapay zekâ uygulamalarına yüklemeyin.</p></section>`;
+}
+
+/* ---- soru listesi ---- */
+const LS = { ara: "", suzgec: "hepsi" };
+let LISTE_SIRA = null;
+function satirHTML(q, f){
+  const c = AK.C[q.no] || {}, dolu = cevapDolu(c, f), r = [];
+  if(dolu) r.push(`<span class="rozet marka">${ikon("tamam")}Bakıldı</span>`);
+  if(f) r.push(`<span class="rozet marka" data-ipucu="Fotoğraf">${ikon("kamera")}${f}</span>`);
+  if(DURUM_SIRA.includes(c.s)) r.push(`<span class="rozet d-${c.s}">${esc(DURUM_AD[c.s])}</span>`);
+  if(c.kb && c.kb.acik) r.push(`<span class="rozet uyari">Kanıt bekleniyor</span>`);
+  else if(q.kb) r.push(`<span class="rozet uyari ince" data-ipucu="Masaüstünde kanıt bekleniyor işaretli">Kanıt bekleniyor (M)</span>`);
+  if(!dolu && q.s) r.push(`<span class="rozet ince" data-ipucu="Masaüstündeki değerlendirme">M: ${esc(DURUM_AD[q.s])}</span>`);
+  return `<a class="soru-satir${dolu ? " bakildi" : ""}" href="${yol.soru(AK.id, q.no)}"><span class="ss-no">${esc(q.noKodu || q.no)}</span><span class="ss-rozet">${r.join("")}</span>${q.soru && q.madde && q.soru !== q.madde ? `<span class="ss-baslik">${esc(q.madde)}</span>` : ""}<span class="ss-metin">${esc(q.soru || q.madde)}</span></a>`;
+}
+function listeHTML(L){
+  if(!L.length) return `<p class="bos">Süzgece uyan soru yok.</p>`;
+  const fs = fotoSayilari(), gruplar = new Map();
+  L.forEach(q => { const g = q.grup || "Diğer"; if(!gruplar.has(g)) gruplar.set(g, []); gruplar.get(g).push(q); });
+  return [...gruplar].map(([g, qs]) => `<h2 class="grup-baslik"><span>${esc(g)}</span><span>${qs.length}</span></h2>${qs.map(q => satirHTML(q, fs[q.no] || 0)).join("")}`).join("");
+}
+function listeYenile(){
+  const L = soruSuz(AK.P.sorular, AK.C, fotoSayilari(), LS);
+  LISTE_SIRA = { id: AK.id, nos: L.map(q => q.no) };
+  $("#soruListe").innerHTML = listeHTML(L);
+}
+function ekranListe(){
+  const P = AK.P, oz = ozetSay(P, AK.C, AK.F);
+  ust(P.denetim.ad || "Denetim", [P.denetim.kurulus, P.kapsam].filter(Boolean).join(" · "));
+  $("#ana").innerHTML = `
+    <div class="ozet-serit"><div><b>${oz.bakildi}<span> / ${oz.toplam}</span></b><span>bakıldı</span></div><div><b>${oz.foto}</b><span>fotoğraf</span></div><div><b>${oz.deg}</b><span>uyum durumu</span></div><div><b>${oz.not}</b><span>not</span></div></div>
+    <div class="arama">${ikon("ara")}<input type="search" id="araGirdi" placeholder="Ara: no, madde, kelime" value="${esc(LS.ara)}" aria-label="Sorularda ara" enterkeyhint="search"></div>
+    <div class="cipler" role="group" aria-label="Süzgeç">${SUZGECLER.map(([k, ad]) => `<button type="button" class="cip" data-suzgec="${k}" aria-pressed="${LS.suzgec === k}">${ikon("tamam")}${ad}</button>`).join("")}</div>
+    <div id="soruListe"></div>`;
+  listeYenile();
+  durumPaket(oz);
+}
+
+/* ---- soru ayrıntısı ---- */
+function masaustuHTML(q){
+  if(!q.s && !q.n && !q.kanit && !q.kb) return `<section class="kart masaustu"><h2>${ikon("ekran")} Masaüstündeki durum</h2><p class="soluk">Paket hazırlanırken bu madde değerlendirilmemişti.</p></section>`;
+  const s = [`<div class="satir"><span class="etiket">Değerlendirme</span><span>${q.s ? `<span class="rozet d-${q.s}">${esc(DURUM_AD[q.s])}</span>` : "—"}</span></div>`,
+    `<div class="satir"><span class="etiket">Kanıt dosyası</span><span>${q.kanit ? q.kanit + " dosya" : "yok"}</span></div>`];
+  if(q.kb) s.push(`<div class="satir dikey"><span class="etiket">Kanıt bekleniyor</span><div>${esc(q.kb.aciklama || "—")}${q.kb.kimden ? ` <span class="soluk">(${esc(q.kb.kimden)})</span>` : ""}${q.kb.hedef ? ` <span class="soluk">· hedef ${esc(gunGoster(q.kb.hedef))}</span>` : ""}</div></div>`);
+  if(q.n) s.push(`<div class="satir dikey"><span class="etiket">Denetçi notu</span><div class="uzun">${metinHTML(q.n)}</div></div>`);
+  return `<section class="kart masaustu"><h2>${ikon("ekran")} Masaüstündeki durum <span class="etiket">salt okunur</span></h2>${s.join("")}</section>`;
+}
+function fotoIzgaraHTML(L){
+  return L.map(f => `<button type="button" data-foto="${f.id}" aria-label="Fotoğraf ${esc(f.ad)}">${resimMi(f) ? `<img src="${kucukUrl(f)}" alt="" loading="lazy">` : `<span class="foto-uzanti">${esc(uzantiBul({ name: f.ad }))}</span>`}</button>`).join("");
+}
+function fotoBolumYenile(no){
+  const L = AK.F[no] || [], iz = $("#fotoIzgara"); if(!iz) return;
+  iz.innerHTML = fotoIzgaraHTML(L); $("#fotoSay").textContent = L.length;
+  bakildiYenile(no);
+}
+function bakildiYenile(no){
+  const b = $("#bakildi"); if(!b) return;
+  const c = AK.C[no] || {}, icerik = cevapDolu(Object.assign({}, c, { bakildi: false }), (AK.F[no] || []).length);
+  b.checked = icerik || !!c.bakildi; b.disabled = icerik;
+  $("#bakildiNot").hidden = !icerik;
+}
+function ekranSoru(no){
+  const q = soruBul(no);
+  if(!q){ bildir("Bu soru pakette yok.", "hata"); git(yol.liste(AK.id)); return; }
+  const c = AK.C[no] || {}, L = AK.F[no] || [], kb = c.kb || {};
+  const sira = LISTE_SIRA && LISTE_SIRA.id === AK.id && LISTE_SIRA.nos.includes(no) ? LISTE_SIRA.nos : AK.P.sorular.map(x => x.no), i = sira.indexOf(no);
+  ust(q.noKodu || q.no, q.grup);
+  const ek = [q.seviye ? "Seviye " + q.seviye : "", q.kritiklik].filter(Boolean).join(" · ");
+  $("#ana").innerHTML = `
+    <article class="kart soru-kart">
+      <p class="etiket">${esc(q.noKodu || q.no)}${ek ? " · " + esc(ek) : ""}</p>
+      ${q.soru && q.madde && q.soru !== q.madde ? `<p class="madde-baslik">${esc(q.madde)}</p>` : ""}
+      <h1 class="madde">${esc(q.soru || q.madde)}</h1>
+      ${q.yontem.length ? `<p class="yontem"><span class="etiket">Önerilen yöntem</span>${q.yontem.map(y => `<span class="rozet">${esc(y)}</span>`).join("")}</p>` : ""}
+      ${q.aciklama ? `<details class="acilir"><summary>${ikon("bilgi")}Açıklama</summary><div class="uzun">${metinHTML(q.aciklama)}</div></details>` : ""}
+      ${q.ornek ? `<details class="acilir"><summary>${ikon("goz")}Örnek kanıt / bakılacaklar</summary><div class="uzun">${metinHTML(q.ornek)}</div></details>` : ""}
+    </article>
+    <section class="kart"><h2>${ikon("kamera")} Fotoğraflar <span class="say" id="fotoSay">${L.length}</span></h2>
+      <div class="dugme-sira"><button type="button" class="dugme" data-is="kamera">${ikon("kamera")} Fotoğraf Çek</button><button type="button" class="dugme tonlu" data-is="galeri">${ikon("galeri")} Galeriden</button></div>
+      <div class="foto-izgara" id="fotoIzgara">${fotoIzgaraHTML(L)}</div></section>
+    <section class="kart"><h2>${ikon("terazi")} Saha değerlendirmesi</h2>
+      <div class="segment" role="group" aria-label="Uyum durumu">${DURUM_SIRA.map(d => `<button type="button" data-durum="${d}" aria-pressed="${c.s === d}">${ikon("d-" + d)}${esc(DURUM_AD[d])}</button>`).join("")}</div>
+      <p class="ipucu-metin">İsteğe bağlı; seçiliyken yeniden dokunmak kaldırır. Masaüstündeki değerle çakışırsa birleştirirken siz seçersiniz.</p></section>
+    <section class="kart"><h2>${ikon("kalem")} <label for="sahaNot">Saha notu</label></h2><textarea id="sahaNot" maxlength="4000" placeholder="Gözlem, yer, görüşülen kişi…">${esc(c.n || "")}</textarea></section>
+    <section class="kart"><label class="secim">${ikon("saat")}<input type="checkbox" id="kbAcik"${kb.acik ? " checked" : ""}><span><b>Kanıt bekleniyor</b><br><span class="ipucu-metin">Kuruluştan sonradan istenecek belge / kayıt</span></span></label>
+      <div id="kbAlan"${kb.acik ? "" : " hidden"}><label class="alan"><span class="etiket">Beklenen kanıt</span><input type="text" id="kbAciklama" maxlength="500" value="${esc(kb.aciklama || "")}" placeholder="ör. kartlı geçiş kayıtları (son 3 ay)"></label>
+        <label class="alan"><span class="etiket">Kimden</span><input type="text" id="kbKimden" maxlength="120" value="${esc(kb.kimden || "")}" placeholder="ör. Güvenlik amiri"></label></div></section>
+    <section class="kart"><label class="secim">${ikon("tamam")}<input type="checkbox" id="bakildi"><span><b>Bakıldı</b><br><span class="ipucu-metin" id="bakildiNot">Fotoğraf, not ya da değerlendirme girildiği için otomatik</span></span></label></section>
+    ${masaustuHTML(q)}`;
+  bakildiYenile(no);
+  durumYaz(`${i + 1} / ${sira.length}`, "", "Listedeki sıra");
+  const bag = (j, ad, ikn) => j >= 0 && j < sira.length ? `<a class="dugme yuvarlak" href="${yol.soru(AK.id, sira[j])}" aria-label="${ad}" data-ipucu="${ad}">${ikon(ikn)}</a>` : `<span class="dugme yuvarlak" aria-disabled="true">${ikon(ikn)}</span>`;
+  const cubuk = $("#altCubuk");
+  cubuk.className = "alt-cubuk eylem"; cubuk.setAttribute("aria-label", "Soru eylemleri");
+  cubuk.innerHTML = `${bag(i - 1, "Önceki soru", "geri")}<button type="button" class="dugme birincil" data-is="kamera">${ikon("kamera")} Fotoğraf Çek</button>${bag(i + 1, "Sonraki soru", "ileri")}`;
+}
+
+/* ---- fotoğraf gösterici ---- */
+let GORUCU = null;
+function gorucuAc(no, id){
+  const L = AK.F[no] || [], i = L.findIndex(f => f.id === id); if(i < 0) return;
+  GORUCU = { no, i, url: "" }; $("#gorucu").hidden = false; gorucuCiz();
+}
+async function gorucuCiz(){
+  const G = GORUCU, L = AK.F[G.no] || [], f = L[G.i];
+  if(!f){ gorucuKapat(); return; }
+  if(G.url){ URL.revokeObjectURL(G.url); G.url = ""; }
+  $("#gorucuBilgi").textContent = `${G.i + 1} / ${L.length} · ${f.ad} · ${boyutYaz(f.boyut)} · ${zamanGoster(f.eklenme)}`;
+  if(!buyukResimMi(f)){ $("#gorucuResim").innerHTML = `<p>Bu biçim (${esc(uzantiBul({ name: f.ad }))}) telefonda önizlenemiyor; dosya pakete olduğu gibi girer.</p>`; return; }
+  $("#gorucuResim").innerHTML = f.kucuk ? `<img src="${kucukUrl(f)}" alt="${esc(f.ad)}">` : "";
+  let u8; try{ u8 = await fotoVeriOku(f); }catch(e){ bildir("Fotoğraf açılamadı: " + hataMetni(e), "hata"); return; }
+  if(GORUCU !== G || (AK.F[G.no] || [])[G.i] !== f) return;
+  G.url = URL.createObjectURL(new Blob([u8], { type: f.tur || "image/jpeg" }));
+  $("#gorucuResim").innerHTML = `<img src="${G.url}" alt="${esc(f.ad)}">`;
+}
+/* ---- uygulama içi kamera (1.3.0) ----
+   Fotoğraf telefonun kamera uygulamasına gidilmeden, uygulamanın kendi ekranında çekilir: görüntü yalnız bellekte durur, doğrudan şifrelenip
+   uygulamanın deposuna yazılır; galeriye, DCIM'e ya da başka bir uygulamanın erişebileceği bir dosyaya hiç yazılmaz. Android kabuğunda tek
+   yol budur (dış kamera uygulaması açılmaz). Tarayıcıda / PWA'da HTTPS altında kullanılır; açılamazsa dosya girişine (telefonun kamerası) düşülür. */
+const KAMERA_ICI = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && (ANDROID ? true : (window.isSecureContext && /^https?:$/.test(location.protocol)));
+let KAM = null, KAMERA_DUS = false;   // KAM: { akis, no, yon, say, mesgul }
+async function kameraAkis(yon){
+  const akis = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: yon }, width: { ideal: 3840 }, height: { ideal: 2160 } } });
+  if(KAM && KAM.akis) KAM.akis.getTracks().forEach(t => t.stop());
+  const v = $("#kameraVideo"); v.srcObject = akis; try{ await v.play(); }catch(e){}
+  return akis;
+}
+async function kameraAc(no){
+  kameraKapat(true);
+  const q = soruBul(no); if(!q || !KILIT) return "kilit";
+  try{
+    KAM = { akis: null, no, yon: "environment", say: 0, mesgul: false };
+    $("#kameraBilgi").textContent = (q.noKodu || q.no) + " · fotoğraf"; $("#kameraSay").textContent = "";
+    KAM.akis = await kameraAkis(KAM.yon);
+    $("#kamera").hidden = false;
+    return "";
+  }catch(e){ KAM = null; $("#kamera").hidden = true; return (e && e.name) || "hata"; }
+}
+function kameraKapat(sessiz){
+  const k = KAM; KAM = null;
+  if(k && k.akis) k.akis.getTracks().forEach(t => t.stop());
+  const v = $("#kameraVideo"); if(v) v.srcObject = null;
+  $("#kamera").hidden = true;
+  if(k && !sessiz && k.say && EKRAN.ad === "soru" && EKRAN.no === k.no) fotoBolumYenile(k.no);
+}
+async function kameraCevir(){
+  if(!KAM || KAM.mesgul) return;
+  const yon = KAM.yon === "environment" ? "user" : "environment";
+  try{ KAM.mesgul = true; KAM.akis = await kameraAkis(yon); KAM.yon = yon; }catch(e){ bildir("Diğer kamera açılamadı.", "hata"); }
+  finally{ if(KAM) KAM.mesgul = false; }
+}
+async function kameraCek(){
+  if(!KAM || KAM.mesgul || !KILIT) return;
+  KAM.mesgul = true; const b = $('[data-is="kamera-cek"]'), sahne = $(".kamera-sahne"), no = KAM.no; b.disabled = true;
+  try{
+    const v = $("#kameraVideo"), iz = KAM.akis.getVideoTracks()[0]; let blob = null;
+    sahne.classList.add("cekildi"); setTimeout(() => sahne.classList.remove("cekildi"), 140);
+    /* tam çözünürlüklü kare (ImageCapture); yoksa / yanıt vermezse önizleme karesi */
+    if(window.ImageCapture && iz){ try{ blob = await Promise.race([new ImageCapture(iz).takePhoto(), new Promise(r => setTimeout(() => r(null), 5000))]); }catch(e){ blob = null; } }
+    if(!blob || !blob.size){
+      if(!v.videoWidth) throw new Error("Kamera görüntüsü hazır değil.");
+      const c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext("2d").drawImage(v, 0, 0);
+      blob = await new Promise(r => c.toBlob(r, "image/jpeg", .92)); c.width = c.height = 0;
+    }
+    if(!blob) throw new Error("Fotoğraf alınamadı.");
+    SORU_KAYDIR = true;
+    const n = await fotoEkle(no, [new File([blob], "kamera.jpg", { type: blob.type || "image/jpeg" })]);
+    SORU_KAYDIR = false;
+    if(KAM && n){ KAM.say += n; $("#kameraSay").textContent = KAM.say + " çekildi"; }
+  }catch(e){ bildir("Fotoğraf çekilemedi: " + hataMetni(e), "hata"); }
+  finally{ if(KAM) KAM.mesgul = false; b.disabled = false; }
+}
+document.addEventListener("visibilitychange", () => { if(document.visibilityState === "hidden") kameraKapat(); });   // arka planda kamera açık kalmasın
+
+function gorucuKapat(){ if(GORUCU && GORUCU.url) URL.revokeObjectURL(GORUCU.url); GORUCU = null; $("#gorucu").hidden = true; $("#gorucuResim").innerHTML = ""; }
+function gorucuKay(d){ if(!GORUCU) return; const n = (AK.F[GORUCU.no] || []).length; if(n < 2) return; GORUCU.i = (GORUCU.i + d + n) % n; gorucuCiz(); }
+async function gorucuSil(){
+  if(!GORUCU) return;
+  const no = GORUCU.no, L = AK.F[no] || [], f = L[GORUCU.i]; if(!f) return;
+  if(!await onayla(`Bu fotoğraf silinsin mi?\n${f.ad}`, "Sil", true)) return;
+  try{ await is(["foto", "fotoVeri"], "readwrite", tx => { tx.objectStore("foto").delete(f.id); tx.objectStore("fotoVeri").delete(f.id); }); }catch(e){ bildir("Silinemedi: " + hataMetni(e), "hata"); return; }
+  L.splice(GORUCU.i, 1); AK.adlar.delete(f.ad.toLowerCase());
+  if(KUCUK_URL.has(f.id)){ URL.revokeObjectURL(KUCUK_URL.get(f.id)); KUCUK_URL.delete(f.id); }
+  if(!L.length) gorucuKapat(); else{ GORUCU.i = Math.min(GORUCU.i, L.length - 1); gorucuCiz(); }
+  fotoBolumYenile(no); bildir("Fotoğraf silindi.");
+}
+(() => { let x0 = null;
+  document.addEventListener("touchstart", e => { if(GORUCU && e.touches.length === 1 && e.target.closest("#gorucuResim")) x0 = e.touches[0].clientX; else x0 = null; }, { passive: true });
+  document.addEventListener("touchend", e => { if(x0 === null || !GORUCU || window.visualViewport && visualViewport.scale > 1.05) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if(Math.abs(dx) > 60) gorucuKay(dx < 0 ? 1 : -1); }, { passive: true });
+})();
+
+/* ---- gönder ---- */
+/* Dönüş paketi: ZIP (sıkıştırmasız) akış olarak üretilir, SIFRE_PARCA'lık parçalar hâlinde AES-256-GCM ile şifrelenir ve bir ya da birden
+   çok bölüm dosyasına (.sdz) yazılır. Fotoğraflar tek tek okunup çözülür; paketin tamamı bellekte açık durmaz. */
+let HAZIR = null;   // { id, ad (zip adı), j, boyut, bolumler: [{ ad, boyut, blob? }] }
+const AYAR_BOLUM = "saha.bolumMB";
+const bolumMBOku = () => { const n = parseInt(ayarOku(AYAR_BOLUM, "0"), 10); return n >= 1 && n <= 4000 ? n : 0; };
+function bolumMBYaz(v){ const n = parseInt(v, 10); ayarYaz(AYAR_BOLUM, n >= 1 ? String(Math.min(4000, n)) : ""); }
+function donusHedefi(){
+  const bolumler = []; let acik = null;
+  if(ANDROID) return { bolumler,
+    hazirla(){ if(typeof ANDROID.dosyaTemizle === "function") ANDROID.dosyaTemizle(); },
+    basla(ad, bas){ let r = ANDROID.dosyaBasla(ad); if(r !== "ok") throw new Error(r || "dosya açılamadı"); acik = { ad, boyut: 0 }; this.yaz(bas); },
+    yaz(u){ const r = ANDROID.dosyaParca(b64Yaz(u)); if(r !== "ok") throw new Error(r || "yazılamadı"); acik.boyut += u.length; },
+    bitir(){ const r = ANDROID.dosyaBitir(); if(r !== "ok") throw new Error(r || "kapatılamadı"); bolumler.push(acik); acik = null; } };
+  return { bolumler, hazirla(){},
+    basla(ad, bas){ acik = { ad, boyut: bas.length, p: [bas] }; },
+    yaz(u){ acik.p.push(u); acik.boyut += u.length; },
+    bitir(){ bolumler.push({ ad: acik.ad, boyut: acik.boyut, blob: new Blob(acik.p, { type: "application/octet-stream" }) }); acik = null; } };
+}
+async function donusYaz(parcalar, toplam, zipAd, bolumBayt, ilerle){
+  const plan = kapPlan(toplam, bolumBayt), hedef = donusHedefi();
+  const ust = { icerik: "saha-donus", paketId: KILIT.id, kdf: KILIT.kdf, kimlik: sifreRastgele(16), onek: sifreRastgele(8), boyut: toplam, ad: zipAd };
+  const tampon = new Uint8Array(SIFRE_PARCA); let dolu = 0, sira = 0;
+  hedef.hazirla();
+  const parcaYaz = async () => {
+    if(sira >= plan.parca) throw new Error("Paket boyutu tutarsız.");
+    if(sira % plan.bolumParca === 0){
+      if(sira) hedef.bitir();
+      const no = sira / plan.bolumParca + 1;
+      hedef.basla(bolumAdi(zipAd, no, plan.bolum), kapBaslikYaz(ust, no, plan.bolum, sira, Math.min(plan.bolumParca, plan.parca - sira)));
+    }
+    hedef.yaz(await kapParcaSifrele(KILIT.anahtar, ust, sira, sira === plan.parca - 1, tampon.subarray(0, dolu)));
+    sira++; dolu = 0; ilerle(sira / plan.parca);
+  };
+  for(const p of parcalar){
+    let u = p;
+    if(!(p instanceof Uint8Array)){ u = await fotoVeriOku(p.foto); if(u.length !== p.foto.boyut) throw new Error("Fotoğraf boyutu kayıtla uyuşmuyor: " + p.foto.ad); }
+    for(let o = 0; o < u.length;){
+      const n = Math.min(u.length - o, SIFRE_PARCA - dolu);
+      tampon.set(u.subarray(o, o + n), dolu); dolu += n; o += n;
+      if(dolu === SIFRE_PARCA) await parcaYaz();
+    }
+  }
+  if(dolu || !sira) await parcaYaz();
+  if(sira !== plan.parca) throw new Error("Paket boyutu tutarsız.");
+  hedef.bitir();
+  return hedef.bolumler;
+}
+async function paketHazirla(){
+  await bekleyenleriYaz();
+  const adGir = $("#gonderAd"), dolduran = String(adGir.value || "").trim().slice(0, 60);
+  if(!dolduran){ bildir("Önce adınızı yazın; notlarda ve fotoğraflarda “ekleyen” olarak görünür.", "hata"); adGir.focus(); return; }
+  ayarYaz(AYAR.ad, dolduran);
+  const bg = $("#gonderBolum"); if(bg) bolumMBYaz(bg.value);
+  const d = new Date(), { j, fotolar } = aktarimKur(AK.P, AK.C, AK.F, { dolduran, olusturma: d.toISOString(), bugun: gunIso(d) });
+  if(!j.sorular.length){ bildir("Gönderilecek bir şey yok: hiçbir soruda fotoğraf, not ya da değerlendirme girilmedi.", "hata"); return; }
+  const enc = new TextEncoder(), dj = enc.encode(JSON.stringify(j)), ok = enc.encode(okuMetni(j));
+  const girdiler = [{ ad: "denetim.json", veri: dj, boyut: dj.length, crc: crc32(dj), tarih: d }, { ad: "OKU.txt", veri: ok, boyut: ok.length, crc: crc32(ok), tarih: d }];
+  for(const f of fotolar) girdiler.push({ ad: "kanitlar/" + f.ad, veri: { foto: f }, boyut: f.boyut, crc: f.crc, tarih: new Date(f.eklenme) });
+  const parcalar = zipParcalari(girdiler), toplam = parcalar.reduce((a, p) => a + (p instanceof Uint8Array ? p.length : p.foto.boyut), 0);
+  const el = $("#gonderDurum"), zipAd = donusAdi(AK.P, d), id = AK.id;
+  HAZIR = null;
+  el.innerHTML = `<div class="ilerleme"><span class="etiket">Paket şifreleniyor…</span><progress id="gonderIlerleme" max="100" value="0"></progress></div>`;
+  FOTO_SURUYOR = true;      // uzun işlem sırasında kendiliğinden kilitlenmesin
+  try{
+    const bolumler = await donusYaz(parcalar, toplam, zipAd, bolumMBOku() * 1048576, p => { const pr = $("#gonderIlerleme"); if(pr) pr.value = Math.round(p * 100); etkilesim(); });
+    HAZIR = { id, ad: zipAd, j, boyut: bolumler.reduce((a, b) => a + b.boyut, 0), bolumler };
+  }catch(e){ console.error(e); el.innerHTML = ""; bildir("Paket hazırlanamadı: " + hataMetni(e), "hata"); return; }
+  finally{ FOTO_SURUYOR = false; }
+  hazirCiz();
+}
+function hazirDosyalar(){ return HAZIR.bolumler.map(b => new File([b.blob], b.ad, { type: "application/octet-stream" })); }
+function hazirCiz(){
+  const el = $("#gonderDurum"); if(!el || !HAZIR) return;
+  const B = HAZIR.bolumler, cok = B.length > 1;
+  const webPaylas = !ANDROID && navigator.canShare && (() => { try{ return navigator.canShare({ files: hazirDosyalar() }); }catch(e){ return false; } })();
+  const indirYok = !!webPaylas && IOS && kurulu();   // iPhone'da ana ekran uygulamasında dosya indirme güvenilir değil: yalnız paylaşım sayfası
+  const tekDugme = (is, ikn, ad, birincil) => `<button type="button" class="dugme${birincil ? " birincil" : ""}" data-is="${is}" data-bolum="0">${ikon(ikn)} ${ad}</button>`;
+  el.innerHTML = `<div class="hazir"><div class="hazir-ust">${ikon("kilit")}<div><b>${esc(cok ? bolumAdi(HAZIR.ad, 1, 1) : B[0].ad)}</b><br><span class="soluk">${cok ? `${B.length} bölüm · ` : ""}${boyutYaz(HAZIR.boyut)} · ${HAZIR.j.sorular.length} madde · ${HAZIR.j.kanit.dosya} fotoğraf · AES-256 şifreli</span></div></div>
+    <div class="dugme-sira">${ANDROID ? `<button type="button" class="dugme birincil" data-is="android-paylas">${ikon("paylas")} Paylaş${cok ? " (tümü)" : ""}</button>${cok ? "" : tekDugme("android-kaydet", "indir", "Dosyalara Kaydet")}`
+      : `${webPaylas ? `<button type="button" class="dugme birincil" data-is="web-paylas">${ikon("paylas")} Paylaş${cok ? " (tümü)" : ""}</button>` : ""}${cok || indirYok ? "" : tekDugme("indir", "indir", "İndir", !webPaylas)}`}</div>
+    ${cok ? `<ol class="bolum-liste" id="bolumListe">${B.map((b, i) => `<li><span><b>Bölüm ${i + 1} / ${B.length}</b><br><span class="soluk">${esc(b.ad)} · ${boyutYaz(b.boyut)}</span></span>${indirYok ? "" : `<button type="button" class="dugme tonlu" data-is="${ANDROID ? "android-kaydet" : "indir"}" data-bolum="${i}">${ikon("indir")} ${ANDROID ? "Kaydet" : "İndir"}</button>`}</li>`).join("")}</ol>
+      <p class="ipucu-metin">Bütün bölümleri gönderin; masaüstünde hepsi birlikte seçilir. Bir bölüm eksikse paket açılmaz.</p>` : ""}
+    <p class="ipucu-metin">Masaüstü paketi kendi kaydındaki PIN ile açar; PIN'i dosyayla birlikte göndermeyin.</p></div>`;
+}
+async function gonderildi(){
+  if(!HAZIR || !AK || HAZIR.id !== AK.id) return;
+  AK.kayit.sonGonderim = new Date().toISOString();
+  try{ await is("paket", "readwrite", tx => tx.objectStore("paket").put(AK.kayit)); }catch(e){}
+}
+function ekranGonder(){
+  const P = AK.P, oz = ozetSay(P, AK.C, AK.F);
+  HAZIR = null;
+  ust("Gönder", P.denetim.ad || "Denetim");
+  durumPaket(oz);
+  $("#ana").innerHTML = `
+    <div class="ozet-serit bes"><div><b>${oz.bakildi}</b><span>madde</span></div><div><b>${oz.foto}</b><span>fotoğraf · ${esc(boyutYaz(oz.bayt))}</span></div><div><b>${oz.deg}</b><span>uyum durumu</span></div><div><b>${oz.not}</b><span>not</span></div><div><b>${oz.kb}</b><span>kanıt bekleniyor</span></div></div>
+    <section class="kart"><h2>${ikon("kutu")} Dönüş paketi (şifreli)</h2>
+      <label class="alan"><span class="etiket">Adınız</span><input type="text" id="gonderAd" maxlength="60" autocomplete="name" placeholder="ör. Ayşe Y." value="${esc(ayarOku(AYAR.ad, ""))}"></label>
+      <p class="ipucu-metin">Adınız notlara ve fotoğraflara “ekleyen” olarak yazılır. Yalnız sahada fotoğraf, not, değerlendirme ya da “bakıldı” girilen maddeler pakete girer; bu maddelerde denetim şekli “Yerinde” önerilir.</p>
+      <label class="alan"><span class="etiket">Bölüm boyutu (MB)</span><input type="number" id="gonderBolum" inputmode="numeric" min="0" max="4000" step="1" placeholder="Bölme yok" value="${bolumMBOku() || ""}"></label>
+      <p class="ipucu-metin">Çok fotoğraf varsa paket bu boyutu geçmeyen bölümlere ayrılır (ör. e-posta için 20). Boş ya da 0: tek dosya. Bu paketin açık boyutu yaklaşık ${esc(boyutYaz(oz.bayt))}.</p>
+      <button type="button" class="dugme birincil genis" data-is="hazirla"${oz.bakildi ? "" : " disabled"}>${ikon("kilit")} Şifreli Paketi Hazırla</button>
+      <div id="gonderDurum"></div>
+      ${AK.kayit.sonGonderim ? `<p class="ipucu-metin">Son gönderim: ${esc(zamanGoster(AK.kayit.sonGonderim))}. Sonradan eklediğiniz fotoğraflar için yeniden gönderebilirsiniz; masaüstü aynı fotoğrafı ikinci kez eklemez.</p>` : ""}</section>
+    <section class="kart"><h2>${ikon("ekran")} Masaüstünde</h2><ol class="adimlar">
+      <li>Dosyayı (bölündüyse bütün bölümleri) bilgisayara aktarın: USB kablo, Quick Share, kurumsal e-posta ya da mesajlaşma uygulamasında <b>belge</b> olarak.</li>
+      <li>Denetimi açın: <b>Dosya ve Kayıt → Saha uygulaması → Saha Paketini Seç (.sdz)</b>; bölümlerin hepsini birlikte seçin. Paket, masaüstünde kayıtlı PIN ile açılır.</li>
+      <li>Önizlemede çakışmaları seçip <b>Birleştir</b>'e basın. Fotoğraflar kanıt olarak eklenir; birleştirme geri alınabilir.</li></ol></section>
+    <section class="kart"><h2>${ikon("kalkan")} Gizlilik</h2><p class="metin-iki-yana">Paket kuruluşa ait bilgi ve fotoğraf içerir. Kurumunuzun izin verdiği kanalı kullanın; genele açık yapay zekâ uygulamalarına yüklemeyin.</p></section>`;
+}
+
+/* ---- ayarlar ---- */
+function temaUygula(){
+  const k = ayarOku(AYAR.tema, "");
+  const t = k === "light" || k === "dark" ? k : (window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+  document.documentElement.setAttribute("data-theme", t);
+  const m = $("#temaRenk"); if(m) m.setAttribute("content", t === "light" ? "#eef2f5" : "#0d1319");
+  if(ANDROID && typeof ANDROID.tema === "function") try{ ANDROID.tema(t); }catch(e){}
+}
+function ekranAyarlar(){
+  ust("Ayarlar", "Saha Denetimi " + SAHA_APP_SURUM);
+  const boy = ayarOku(AYAR.boyut, "2560"), tema = ayarOku(AYAR.tema, "") || "sistem";
+  const radyo = (ad, v, etiket, secili) => `<label class="secim"><input type="radio" name="${ad}" value="${v}"${secili ? " checked" : ""}><span>${etiket}</span></label>`;
+  $("#ana").innerHTML = `
+    <section class="kart"><h2>${ikon("kisi")} <label for="ayarAd">Adınız</label></h2><input type="text" id="ayarAd" maxlength="60" autocomplete="name" placeholder="ör. Ayşe Y." value="${esc(ayarOku(AYAR.ad, ""))}">
+      <p class="ipucu-metin">Dönüş paketinde notlara ve fotoğraflara “ekleyen” olarak yazılır.</p></section>
+    <section class="kart"><h2>${ikon("galeri")} Fotoğraf boyutu</h2>
+      ${radyo("ayarBoyut", "1600", "1600 piksel <span class=\"soluk\">(küçük dosya)</span>", boy === "1600")}
+      ${radyo("ayarBoyut", "2560", "2560 piksel <span class=\"soluk\">(önerilen)</span>", boy === "2560")}
+      ${radyo("ayarBoyut", "0", "Özgün <span class=\"soluk\">(küçültme yok)</span>", boy === "0")}
+      <p class="ipucu-metin">Küçültülen fotoğraflarda konum ve cihaz (EXIF) bilgisi silinir; özgün dosyada kalabilir.</p></section>
+    <section class="kart"><h2>${ikon("kilit")} Güvenlik</h2><p class="metin-iki-yana">Paketler, notlar ve fotoğraflar AES-256-GCM ile şifreli saklanır; anahtar 6 haneli PIN'den türetilir ve yalnız bellekte durur. 10 dakika işlem yapılmazsa açık paket kendiliğinden kilitlenir.</p>
+      <button type="button" class="dugme genis" data-is="kilitle"${KILIT ? "" : " disabled"}>${ikon("kilit")} Şimdi Kilitle</button></section>
+    <section class="kart"><h2>${ikon("kutu")} <label for="ayarBolum">Dönüş paketi bölüm boyutu (MB)</label></h2><input type="number" id="ayarBolum" inputmode="numeric" min="0" max="4000" step="1" placeholder="Bölme yok" value="${bolumMBOku() || ""}">
+      <p class="ipucu-metin">Dönüş paketi bu boyutu geçmeyen bölümlere ayrılır; masaüstünde bölümler birlikte seçilip birleştirilir. Boş ya da 0: tek dosya. Gönder ekranında da değiştirilebilir.</p></section>
+    <section class="kart"><h2>${ikon("tema")} Tema</h2>${radyo("ayarTema", "sistem", "Sistem", tema === "sistem")}${radyo("ayarTema", "dark", "Koyu", tema === "dark")}${radyo("ayarTema", "light", "Açık", tema === "light")}</section>
+    <section class="kart"><h2>${ikon("depo")} Depolama</h2><p id="depoBilgi" class="soluk">Hesaplanıyor…</p></section>
+    <section class="kart"><h2>${ikon("bilgi")} Hakkında</h2><p class="metin-iki-yana">Saha Denetimi ${SAHA_APP_SURUM} · saha paketi biçimi ${SAHA_SURUM}. Masaüstündeki Sektörel Denetim ve Tetkik uygulamasının saha eşlikçisidir. Uygulama internete bağlanmaz; veriler AES-256 ile şifreli durur, fotoğraflar galeriye yazılmaz. Uygulama kaldırılırsa ya da tarayıcı verisi silinirse paketler ve fotoğraflar da silinir: önce dönüş paketini gönderin.</p></section>`;
+  depoBilgi();
+}
+async function depoBilgi(){
+  const el = $("#depoBilgi"); if(!el) return;
+  let m = "";
+  try{
+    const [p, f] = await Promise.all([is("paket", "readonly", tx => tx.objectStore("paket").count()), is("foto", "readonly", tx => tx.objectStore("foto").count())]);
+    m = `${p} paket · ${f} fotoğraf`;
+    if(navigator.storage && navigator.storage.estimate){ const e = await navigator.storage.estimate(); if(e && e.usage != null) m += ` · kullanılan ${boyutYaz(e.usage)}${e.quota ? ` (boş yer yaklaşık ${boyutYaz(Math.max(0, e.quota - e.usage))})` : ""}`; }
+    if(!ANDROID && navigator.storage && navigator.storage.persisted) m += (await navigator.storage.persisted()) ? " · kalıcı depolama açık" : " · kalıcı depolama verilmedi (tarayıcı yer açmak için silebilir)";
+  }catch(e){ m = "Depolama bilgisi alınamadı."; }
+  if($("#depoBilgi") === el) el.textContent = m;
+}
+
+/* ---- paket açma ---- */
+/* Seçilen dosya şifreli zarf olmalı; PIN ekranına geçilir (ekranPaketAc). Şifresiz saha paketi kabul edilmez. */
+async function paketAcMetin(metin, dosyaAdi){
+  let z;
+  try{
+    if(typeof metin !== "string" || !metin.trim()) throw new Error("Dosya boş.");
+    if(metin.length > PAKET_AZAMI) throw new Error("Dosya çok büyük (40 MB üstü); saha paketi olamaz.");
+    let j; try{ j = JSON.parse(metin.replace(/^﻿/, "")); }catch(e){ throw new Error("Dosya okunamadı: geçerli bir saha paketi (JSON) değil."); }
+    if(j && j.tur === AKTARIM_TUR) throw new Error("Bu dosya bir dönüş / aktarım paketi; masaüstü uygulamasına yüklenir. Telefonda masaüstünden indirilen “Saha_Paketi_….json” dosyasını açın.");
+    if(j && j.tur === SAHA_TUR) throw new Error("Bu saha paketi şifresiz; kabul edilmez. Masaüstü uygulamasının güncel sürümüyle (PIN belirleyerek) yeniden hazırlayın.");
+    z = zarfOku(j);
+    if(z.icerik !== "saha-paketi") throw new Error("Bu dosya bir saha paketi değil (dönüş paketi masaüstünde açılır).");
+  }catch(e){ bildir(e.message, "hata", 9000); return false; }
+  ZARF_BEKLEYEN = { z, dosyaAdi: String(dosyaAdi || "") };
+  git(yol.ac());
+  return true;
+}
+async function paketSil(id){
+  const k = await is("paket", "readonly", tx => tx.objectStore("paket").get(id)); if(!k) return;
+  const ad = AK && AK.id === id ? `“${AK.P.denetim.ad || "Denetim"}” paketi` : "Bu kilitli paket";
+  if(!await onayla(`${ad}, sahadaki notları ve fotoğrafları bu telefondan silinsin mi?\n\nGönderilmemiş fotoğraflar kaybolur.${k.sonGonderim ? "" : "\nBu paket hiç gönderilmedi."}`, "Sil", true)) return;
+  try{
+    await is(["paket", "cevap", "foto", "fotoVeri"], "readwrite", tx => {
+      tx.objectStore("paket").delete(id); tx.objectStore("cevap").delete(cevapAraligi(id));
+      paketeGoreSil(tx, "foto", id); paketeGoreSil(tx, "fotoVeri", id);
+    });
+  }catch(e){ bildir("Silinemedi: " + hataMetni(e), "hata"); return; }
+  if(KILIT && KILIT.id === id){ KILIT = null; AK = null; HAZIR = null; urlleriBirak(); }
+  pinSayac(id, 0);
+  bildir("Paket silindi."); ciz();
+}
+
+/* ---- Android kabuğu ---- */
+window.sahaGeri = function(){
+  if(EKRAN.ad === "ac"){ ZARF_BEKLEYEN = null; location.hash = yol.ana(); return true; }
+  if(KAM){ kameraKapat(); return true; }
+  if(!$("#gorucu").hidden){ gorucuKapat(); return true; }
+  const d = $("#onayPencere"); if(d.open){ d.close("hayir"); return true; }
+  const u = ustYol(rota()); if(u){ location.hash = u; return true; }
+  return false;
+};
+window.sahaBildir = (m, tur) => { bildir(String(m || ""), tur); if(tur !== "hata" && /kaydedildi|paylaş/i.test(String(m))) gonderildi(); };
+window.sahaPaketGeldi = function(){
+  if(!ANDROID || typeof ANDROID.bekleyenPaket !== "function") return;
+  const t = ANDROID.bekleyenPaket(); if(!t) return;
+  if(t.indexOf("HATA:") === 0){ bildir(t.slice(5), "hata", 8000); return; }
+  paketAcMetin(t, typeof ANDROID.bekleyenPaketAdi === "function" ? ANDROID.bekleyenPaketAdi() : "");
+};
+let KURTARMA = false;
+window.sahaCekimGeldi = async function(){
+  if(!ANDROID || typeof ANDROID.bekleyenCekimler !== "function" || KURTARMA || FOTO_SURUYOR) return;
+  KURTARMA = true;
+  try{
+    let adlar = []; try{ adlar = JSON.parse(ANDROID.bekleyenCekimler() || "[]"); }catch(e){}
+    if(!adlar.length) return;
+    let h = null; try{ h = JSON.parse(ayarOku(AYAR.hedef, "null")); }catch(e){}
+    if(!h || !h.paketId || !h.no){ ANDROID.cekimTemizle(); return; }
+    if(!KILIT || KILIT.id !== h.paketId){     // uygulama kamera sırasında kapandı: çekim, PIN girilince eklenir (ekranKilit yeniden çağırır)
+      if(!(await is("paket", "readonly", tx => tx.objectStore("paket").get(h.paketId)))){ ANDROID.cekimTemizle(); ayarYaz(AYAR.hedef, ""); return; }
+      bildir("Çekilen fotoğrafı eklemek için paketin PIN'ini girin.", "", 6000); git(yol.soru(h.paketId, h.no)); return;
+    }
+    if(!(await paketYukle(h.paketId)) || !soruBul(h.no)){ ANDROID.cekimTemizle(); return; }
+    const dosyalar = [];
+    for(const ad of adlar){ try{ const r = await fetch("/__cekim/" + encodeURIComponent(ad)); if(r.ok){ const b = await r.blob(); if(b.size) dosyalar.push(new File([b], ad, { type: "image/jpeg" })); } }catch(e){} }
+    if(dosyalar.length){ const n = await fotoEkle(h.no, dosyalar); if(n) bildir(`Kamera dönüşünde uygulama yeniden açıldı; çekilen ${n} fotoğraf ${h.no} sorusuna eklendi.`, "", 6000); }
+    ANDROID.cekimTemizle(); ayarYaz(AYAR.hedef, "");
+    if(dosyalar.length){ SORU_KAYDIR = false; git(yol.soru(h.paketId, h.no)); }
+  }finally{ KURTARMA = false; }
+};
+
+/* ---- olaylar ---- */
+document.addEventListener("click", async e => {
+  const f = e.target.closest("[data-foto]");
+  if(f && EKRAN.ad === "soru"){ gorucuAc(EKRAN.no, Number(f.dataset.foto)); return; }
+  const dr = e.target.closest("[data-durum]");
+  if(dr && EKRAN.ad === "soru"){
+    const no = EKRAN.no, yeni = (AK.C[no] || {}).s === dr.dataset.durum ? null : dr.dataset.durum;
+    document.querySelectorAll("[data-durum]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.durum === yeni)));
+    const yaz = cevapYaz(no, { s: yeni });
+    bakildiYenile(no); await yaz; return;
+  }
+  const sz = e.target.closest("[data-suzgec]");
+  if(sz && EKRAN.ad === "liste"){ LS.suzgec = sz.dataset.suzgec; document.querySelectorAll("[data-suzgec]").forEach(b => b.setAttribute("aria-pressed", String(b === sz))); listeYenile(); return; }
+  const b = e.target.closest("[data-is]"); if(!b) return;
+  const a = b.dataset.is;
+  if(a === "geri"){ if(EKRAN.ad === "ac") ZARF_BEKLEYEN = null; const u = ustYol(rota()); if(u) git(u); }
+  else if(a === "pin-tamam") pinDene();
+  else if(a === "pwa-yenile") pwaYenile();
+  else if(a === "pwa-yukle") pwaYukle();
+  else if(a === "kilitle") kilitle();
+  else if(a === "eski-sil"){ if(await onayla("Önceki sürümden kalan şifresiz paketler, notlar ve fotoğraflar bu telefondan silinsin mi?\n\nBu işlem geri alınamaz.", "Sil", true)){ await eskiVeriSil(); bildir("Şifresiz eski veriler silindi."); ciz(); } }
+  else if(a === "paket-ac"){ $("#girdiPaket").value = ""; $("#girdiPaket").click(); }
+  else if(a === "paket-sil") paketSil(b.dataset.id);
+  else if(a === "kamera-kapat") kameraKapat();
+  else if(a === "kamera-cek") kameraCek();
+  else if(a === "kamera-cevir") kameraCevir();
+  else if(a === "kamera" && KAMERA_ICI && !KAMERA_DUS){
+    await bekleyenleriYaz();
+    const h = await kameraAc(EKRAN.no); if(!h) return;
+    const izin = h === "NotAllowedError" || h === "SecurityError";
+    if(ANDROID) bildir(izin ? "Kamera izni verilmedi. Telefon ayarlarından Saha Denetimi için kamera iznini açın; fotoğraf yalnız uygulamanın içinde çekilir." : "Kamera açılamadı (" + h + ").", "hata", 9000);
+    else { KAMERA_DUS = true; bildir((izin ? "Kamera izni verilmedi." : "Kamera açılamadı.") + " “Fotoğraf Çek”e yeniden dokunursanız telefonun kamera uygulaması kullanılır (kopyası galeriye yazılabilir).", "hata", 9000); }
+  }
+  else if(a === "kamera" && ANDROID) bildir("Bu telefonda uygulama içi kamera kullanılamıyor; fotoğraf çekilemez.", "hata", 9000);
+  else if(a === "kamera" || a === "galeri"){
+    await bekleyenleriYaz();
+    ayarYaz(AYAR.hedef, JSON.stringify({ paketId: AK.id, no: EKRAN.no, zaman: Date.now() }));
+    const g = $(a === "kamera" ? "#girdiKamera" : "#girdiGaleri"); g.value = ""; g.click();
+  }
+  else if(a === "gorucu-kapat") gorucuKapat();
+  else if(a === "gorucu-onceki") gorucuKay(-1);
+  else if(a === "gorucu-sonraki") gorucuKay(1);
+  else if(a === "gorucu-sil") gorucuSil();
+  else if(a === "hazirla"){ b.disabled = true; try{ await paketHazirla(); }catch(err){ console.error(err); bildir("Paket hazırlanamadı: " + hataMetni(err), "hata"); }finally{ b.disabled = false; } }
+  else if(a === "android-paylas" && HAZIR){ const r = ANDROID.paylas(JSON.stringify(HAZIR.bolumler.map(x => x.ad))); if(r !== "ok") bildir("Paylaşılamadı: " + r, "hata"); else gonderildi(); }
+  else if(a === "android-kaydet" && HAZIR){ const x = HAZIR.bolumler[Number(b.dataset.bolum) || 0], r = x ? ANDROID.kaydet(x.ad) : "bölüm yok"; if(r !== "ok") bildir("Kaydedilemedi: " + r, "hata"); }
+  else if(a === "web-paylas" && HAZIR){
+    try{ await navigator.share({ files: hazirDosyalar(), title: bolumAdi(HAZIR.ad, 1, 1) }); gonderildi(); }
+    catch(err){ if(!err || err.name !== "AbortError") bildir("Paylaşılamadı; İndir'i kullanın. (" + hataMetni(err) + ")", "hata"); }
+  }
+  else if(a === "indir" && HAZIR){
+    const x = HAZIR.bolumler[Number(b.dataset.bolum) || 0]; if(!x) return;
+    const u = URL.createObjectURL(x.blob), l = document.createElement("a");
+    l.href = u; l.download = x.ad; document.body.appendChild(l); l.click(); l.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 60000); gonderildi(); bildir((HAZIR.bolumler.length > 1 ? "Bölüm indirildi: " : "Paket indirildi: ") + x.ad);
+  }
+});
+document.addEventListener("input", e => {
+  const t = e.target;
+  if(t.id === "araGirdi" && EKRAN.ad === "liste"){ LS.ara = t.value; listeYenile(); }
+  else if(t.id === "sahaNot" && EKRAN.ad === "soru"){ cevapGecikmeli(EKRAN.no, { n: t.value.slice(0, 4000) }); bakildiYenile(EKRAN.no); }
+  else if((t.id === "kbAciklama" || t.id === "kbKimden") && EKRAN.ad === "soru"){
+    const kb = Object.assign({ acik: true }, (AK.C[EKRAN.no] || {}).kb, t.id === "kbAciklama" ? { aciklama: t.value } : { kimden: t.value });
+    cevapGecikmeli(EKRAN.no, { kb });
+  }
+  else if(t.id === "ayarAd" || t.id === "gonderAd") ayarYaz(AYAR.ad, t.value.trim().slice(0, 60));
+  else if(t.id === "ayarBolum" || t.id === "gonderBolum") bolumMBYaz(t.value);
+  else if(t.id === "pinGirdi"){ const v = t.value.replace(/\D/g, "").slice(0, 6); if(v !== t.value) t.value = v; if(v.length === 6) pinDene(); }
+});
+document.addEventListener("change", async e => {
+  const t = e.target;
+  if(t.id === "girdiPaket" && t.files.length){
+    const dosya = t.files[0]; t.value = "";
+    if(dosya.size > PAKET_AZAMI){ bildir("Dosya çok büyük (40 MB üstü); saha paketi olamaz.", "hata"); return; }
+    try{ await paketAcMetin(await dosya.text(), dosya.name); }catch(err){ bildir("Dosya okunamadı: " + hataMetni(err), "hata"); }
+  }
+  else if((t.id === "girdiKamera" || t.id === "girdiGaleri") && t.files.length && EKRAN.ad === "soru"){
+    const dosyalar = [...t.files], no = EKRAN.no; t.value = "";
+    SORU_KAYDIR = true;
+    const n = await fotoEkle(no, dosyalar);
+    if(ANDROID && typeof ANDROID.cekimTemizle === "function") ANDROID.cekimTemizle();
+    ayarYaz(AYAR.hedef, "");
+    if(n && EKRAN.ad === "soru" && EKRAN.no === no) fotoBolumYenile(no);
+    SORU_KAYDIR = false;
+  }
+  else if(t.id === "kbAcik" && EKRAN.ad === "soru"){
+    const eski = (AK.C[EKRAN.no] || {}).kb || {};
+    await cevapYaz(EKRAN.no, { kb: Object.assign({}, eski, { acik: t.checked, istenme: t.checked ? (eski.istenme || gunIso(new Date())) : eski.istenme }) });
+    $("#kbAlan").hidden = !t.checked; if(t.checked) $("#kbAciklama").focus();
+    bakildiYenile(EKRAN.no);
+  }
+  else if(t.id === "bakildi" && EKRAN.ad === "soru"){ await cevapYaz(EKRAN.no, { bakildi: t.checked }); bakildiYenile(EKRAN.no); }
+  else if(t.name === "ayarBoyut") ayarYaz(AYAR.boyut, t.value);
+  else if(t.name === "ayarTema"){ ayarYaz(AYAR.tema, t.value === "sistem" ? "" : t.value); temaUygula(); }
+});
+document.addEventListener("keydown", e => {
+  if(e.key === "Enter" && e.target && e.target.id === "pinGirdi"){ pinDene(); e.preventDefault(); }
+  else if(e.key === "Escape" && GORUCU){ gorucuKapat(); e.preventDefault(); }
+  else if(GORUCU && (e.key === "ArrowLeft" || e.key === "ArrowRight")){ gorucuKay(e.key === "ArrowRight" ? 1 : -1); e.preventDefault(); }
+});
+if(window.matchMedia) try{ matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { if(!ayarOku(AYAR.tema, "")) temaUygula(); }); }catch(e){}
+window.addEventListener("hashchange", () => { kameraKapat(true); gorucuKapat(); ciz(); });
+
+/* ---- PWA (1.3.0): HTTPS adresinden açıldığında ana ekrana eklenebilir, servis çalışanıyla çevrimdışı açılır. Dosyadan (file://) ve Android
+   kabuğunda bu bölüm devre dışıdır. Güncelleme: yeni sw.js yüklenince beklemede kalır; kullanıcı "Yenile" deyince etkinleşir (kendiliğinden
+   yenilenmez: bellekteki anahtar ve açık ekran kaybolmasın). ---- */
+function pwaKur(){
+  if(!ANDROID) document.addEventListener("visibilitychange", () => document.documentElement.classList.toggle("perde", document.visibilityState === "hidden"));   // uygulama değiştiricide içerik görünmesin (elden geldiğince)
+  if(!PWA_UYGUN) return;
+  const izle = w => { if(!w) return; const bak = () => { if(w.state === "installed" && navigator.serviceWorker.controller){ PWA.bekleyen = w; $("#guncelleme").hidden = false; } }; bak(); w.addEventListener("statechange", bak); };
+  navigator.serviceWorker.register("sw.js").then(r => { PWA.kayit = r; izle(r.waiting); izle(r.installing); r.addEventListener("updatefound", () => izle(r.installing)); }).catch(e => console.warn("Servis çalışanı kaydedilemedi:", e && e.message));
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if(PWA.yenile){ PWA.yenile = false; location.reload(); } });
+  window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); PWA.kurIstem = e; if(EKRAN.ad === "ana") ciz(); });
+  window.addEventListener("appinstalled", () => { PWA.kurIstem = null; if(EKRAN.ad === "ana") ciz(); });
+  document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible" && PWA.kayit) PWA.kayit.update().catch(() => {}); });
+  kaliciIste();
+}
+async function pwaYenile(){
+  if(!PWA.bekleyen) return;
+  try{ await bekleyenleriYaz(); }catch(e){}
+  PWA.yenile = true; PWA.bekleyen.postMessage("atla");
+}
+async function pwaYukle(){
+  const e = PWA.kurIstem; if(!e) return;
+  PWA.kurIstem = null; try{ e.prompt(); await e.userChoice; }catch(x){}
+  if(EKRAN.ad === "ana") ciz();
+}
+
+/* BALONLAR:JS:BASLA */
+/* BALONLAR 1.0 — temalı ipucu balonu ve (i) bilgi penceresi (arayuz-tasarim-sistemi §8–§9).
+   balonlarKur({ aciklama, bolum, baslik, esik, gecikme }):
+   - title taşıyan öğe fare üzerindeyken ya da odaktayken title geçici olarak data-ipucu-title'a alınır (tarayıcı balonu çıkmaz),
+     temalı balonda gösterilir, ayrılınca geri konur (o arada yeni title yazılmadıysa). data-ipucu da balon metni olarak okunur.
+     JavaScript yoksa tarayıcının kendi title balonu kalır.
+   - aciklama seçicisine uyan paragraflar: esik karakterden uzunsa en yakın bolum'ün baslik'ına (i) düğmesi eklenir, paragraf
+     gizlenir, düğme bilgi penceresini açar (Esc, dışarı tıklama, kaydırma, yeniden boyutlandırma kapatır); kısalar ve başlığı
+     bulunamayanlar tam genişlik, iki yana hizalı kalır. Sonradan çizilen paragraflar MutationObserver ile işlenir.
+   Bilgi penceresine paragrafın kendi HTML'i kopyalanır: aciklama seçicisi yalnız uygulamanın kendi yardım metinlerini seçmeli. */
+function balonlarKur(ayar){
+  const A = Object.assign({ aciklama: null, bolum: "section", baslik: "h2, h3", esik: 160, gecikme: 380 }, ayar || {});
+  if(document.getElementById("ipucuBalon")) return;
+  const balon = document.createElement("div");
+  balon.className = "ipucu-balon"; balon.id = "ipucuBalon"; balon.setAttribute("role", "tooltip");
+  document.body.appendChild(balon);
+  let hedef = null, zaman = 0;
+  const birak = () => {
+    clearTimeout(zaman);
+    if(hedef){
+      if(hedef.dataset.ipucuTitle != null){ if(!hedef.hasAttribute("title")) hedef.setAttribute("title", hedef.dataset.ipucuTitle); delete hedef.dataset.ipucuTitle; }
+      if(hedef.getAttribute("aria-describedby") === "ipucuBalon") hedef.removeAttribute("aria-describedby");
+      hedef = null;
+    }
+    balon.classList.remove("acik");
+  };
+  const konumla = el => {
+    const r = el.getBoundingClientRect(), b = balon.getBoundingClientRect();
+    let y = r.bottom + 8;
+    if(y + b.height > innerHeight - 8) y = Math.max(8, r.top - b.height - 8);
+    const x = Math.min(Math.max(8, r.left + r.width / 2 - b.width / 2), innerWidth - b.width - 8);
+    balon.style.left = Math.round(x) + "px"; balon.style.top = Math.round(y) + "px";
+  };
+  const yakala = el => {
+    birak();
+    const t = el.getAttribute("title") || el.dataset.ipucu || "";
+    if(el.hasAttribute("title")){ el.dataset.ipucuTitle = el.getAttribute("title"); el.removeAttribute("title"); }
+    hedef = el;
+    if(!t.trim()) return;
+    zaman = setTimeout(() => {
+      if(hedef !== el || !el.isConnected) return;
+      balon.textContent = t; balon.classList.add("acik"); konumla(el);
+      if(!el.hasAttribute("aria-describedby")) el.setAttribute("aria-describedby", "ipucuBalon");
+    }, A.gecikme);
+  };
+  const bul = t => (t && t.closest) ? t.closest("[title],[data-ipucu],[data-ipucu-title]") : null;
+  document.addEventListener("mouseover", e => { const el = bul(e.target); if(el === hedef) return; if(el) yakala(el); else birak(); });
+  document.addEventListener("focusin", e => { const el = bul(e.target); if(el && el === e.target && el !== hedef) yakala(el); });
+  document.addEventListener("focusout", e => { if(e.target === hedef) birak(); });
+  document.addEventListener("mousedown", birak, true);
+  document.addEventListener("keydown", e => { if(e.key === "Escape") birak(); });
+  addEventListener("scroll", birak, true);
+  addEventListener("blur", birak);
+
+  const pen = document.createElement("div");
+  pen.className = "bilgi-pencere"; pen.id = "bilgiPencere"; pen.setAttribute("role", "dialog"); pen.hidden = true;
+  document.body.appendChild(pen);
+  let acanDgm = null;
+  const kapat = () => { if(acanDgm){ acanDgm.setAttribute("aria-expanded", "false"); acanDgm = null; } pen.hidden = true; };
+  const ac = dgm => {
+    if(acanDgm === dgm){ kapat(); return; }
+    kapat(); birak();
+    const pler = (dgm._pler || []).filter(p => p.isConnected);
+    const bas = dgm.parentElement ? dgm.parentElement.cloneNode(true) : null;
+    if(bas) bas.querySelectorAll(".bilgi-dgm").forEach(x => x.remove());
+    pen.innerHTML = '<div class="bp-ust"><div class="bp-baslik"></div><button type="button" class="bp-kapat" aria-label="Kapat">×</button></div>' +
+      pler.map(p => "<p>" + p.innerHTML + "</p>").join("");
+    const ad = bas ? bas.textContent.trim() : "Açıklama";
+    pen.querySelector(".bp-baslik").textContent = ad; pen.setAttribute("aria-label", ad);
+    pen.hidden = false;
+    const r = dgm.getBoundingClientRect(), b = pen.getBoundingClientRect();
+    let y = r.bottom + 10;
+    if(y + b.height > innerHeight - 10) y = Math.max(10, r.top - b.height - 10);
+    pen.style.left = Math.round(Math.min(Math.max(10, r.left - 20), innerWidth - b.width - 10)) + "px";
+    pen.style.top = Math.round(y) + "px";
+    dgm.setAttribute("aria-expanded", "true"); acanDgm = dgm;
+    pen.querySelector(".bp-kapat").focus();
+  };
+  pen.addEventListener("click", e => { if(e.target.closest(".bp-kapat")){ const d = acanDgm; kapat(); if(d) d.focus(); } });
+  document.addEventListener("click", e => {
+    const d = e.target.closest && e.target.closest(".bilgi-dgm");
+    if(d){ e.preventDefault(); ac(d); return; }
+    if(acanDgm && !pen.contains(e.target)) kapat();
+  });
+  document.addEventListener("keydown", e => { if(e.key === "Escape" && acanDgm){ const d = acanDgm; kapat(); d.focus(); } });
+  addEventListener("resize", kapat);
+  document.addEventListener("scroll", e => { if(acanDgm && !pen.contains(e.target)) kapat(); }, true);
+
+  if(!A.aciklama) return;
+  const isle = p => {
+    if(p.dataset.bilgiIslendi) return;
+    p.dataset.bilgiIslendi = "1";
+    p.classList.add("metin-iki-yana");
+    if(p.textContent.trim().length < A.esik) return;
+    const bolum = p.closest(A.bolum), h = bolum && bolum.querySelector(A.baslik);
+    if(!h || !h.isConnected || h.contains(p)) return;
+    let d = h.querySelector(":scope > .bilgi-dgm");
+    if(!d){
+      d = document.createElement("button");
+      d.type = "button"; d.className = "bilgi-dgm"; d.textContent = "i";
+      d.setAttribute("aria-label", "Açıklama: " + h.textContent.trim()); d.setAttribute("aria-expanded", "false");
+      d.setAttribute("aria-controls", "bilgiPencere"); d.dataset.ipucu = "Açıklamayı göster";
+      h.appendChild(d);
+    }
+    d._pler = (d._pler || []).filter(x => x.isConnected && x !== p).concat(p);
+    p.classList.add("bilgi-tasindi");
+  };
+  const tara = kok => { if(kok.matches && kok.matches(A.aciklama)) isle(kok); if(kok.querySelectorAll) kok.querySelectorAll(A.aciklama).forEach(isle); };
+  tara(document.body);
+  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if(n.nodeType === 1) tara(n); }))).observe(document.body, { childList: true, subtree: true });
+}
+/* BALONLAR:JS:BITTI */
+
+/* ---- başlangıç ---- */
+(async function baslat(){
+  if(typeof balonlarKur === "function") balonlarKur({ aciklama: null });
+  pwaKur();
+  temaUygula();
+  if(!ANDROID && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  await ciz();
+  if(ANDROID){ window.sahaPaketGeldi(); await window.sahaCekimGeldi(); }
+})();
+window.__SAHA = { AK: () => AK, rota, paketAcMetin, fotoEkle, aktarimKur, HAZIR: () => HAZIR, SAHA_APP_SURUM, KAMERA_ICI, KAM: () => KAM && { no: KAM.no, say: KAM.say, yon: KAM.yon }, PWA, PWA_UYGUN, kurulu, KILIT: () => !!KILIT, kilitle, kilitDenetle,
+  kilitSure: ms => { if(ms != null) KILIT_SURE = ms; return KILIT_SURE; }, sonEtkilesim: t => { if(t != null) SON_ETKILESIM = t; return SON_ETKILESIM; },
+  kayitliCevap: async no => { const k = await is("cevap", "readonly", tx => tx.objectStore("cevap").get(BELLEK ? KILIT.id + "\u0000" + no : [KILIT.id, no])); return k ? nesneCoz("cevap", k) : null; },
+  hamKayitlar: async () => ({ paket: await is("paket", "readonly", tx => tx.objectStore("paket").getAll()), cevap: await is("cevap", "readonly", tx => tx.objectStore("cevap").getAll()),
+    foto: await is("foto", "readonly", tx => tx.objectStore("foto").getAll()), fotoVeri: await is("fotoVeri", "readonly", tx => tx.objectStore("fotoVeri").getAll()) }) };
+</script>
+</body>
+</html>
