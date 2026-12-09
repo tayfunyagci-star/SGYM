@@ -3,7 +3,7 @@
    olmalıdır (npm test denetler): sürüm değişince tarayıcı bu dosyayı yeni sayar, yeni önbellek kurulur ve uygulama "Yenile" önerir.
    Kullanıcı verisi (paketler, notlar, fotoğraflar) burada değil, uygulamanın şifreli veritabanında durur; önbellek silinse de kalır. */
 "use strict";
-const SURUM = "1.3.0";
+const SURUM = "1.3.1";
 const ONBELLEK = "saha-denetimi-" + SURUM;
 const ZORUNLU = ["Saha_Denetim.html"];
 const EK = ["./", "manifest.webmanifest", "ikon-192.png", "ikon-512.png", "ikon-maske-512.png", "ikon-180.png"];
